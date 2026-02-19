@@ -20,6 +20,7 @@ import { FeedScreen } from './src/screens/FeedScreen';
 import { ApplicationsScreen } from './src/screens/ApplicationsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { AiSuggestionsScreen } from './src/screens/AiSuggestionsScreen';
 import { NeedsAttentionSheet } from './src/components/NeedsAttentionSheet';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { NetworkStatusBanner } from './src/components/NetworkStatusBanner';
@@ -76,6 +77,14 @@ function MainTabs() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>👤</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="AI Insights"
+        component={AiSuggestionsScreen}
+        options={{
+          title: 'AI Insights',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>✨</Text>,
         }}
       />
       <Tab.Screen
