@@ -1,5 +1,7 @@
 import { getLocales } from 'expo-localization';
 import en from '../i18n/en.json';
+import af from '../i18n/af.json';
+import zu from '../i18n/zu.json';
 
 /**
  * Internationalization (i18n) Service
@@ -18,8 +20,8 @@ interface I18nStrings {
 
 const translations: Record<Language, I18nStrings> = {
   en,
-  af: en, // TODO: Add Afrikaans translations
-  zu: en, // TODO: Add Zulu translations
+  af,
+  zu,
   xh: en, // TODO: Add Xhosa translations
 };
 
