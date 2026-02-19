@@ -22,6 +22,7 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { AiSuggestionsScreen } from './src/screens/AiSuggestionsScreen';
 import { AnalyticsDashboardScreen } from './src/screens/AnalyticsDashboardScreen';
+import { ChatListScreen } from './src/screens/ChatListScreen';
 import { NeedsAttentionSheet } from './src/components/NeedsAttentionSheet';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { NetworkStatusBanner } from './src/components/NetworkStatusBanner';
@@ -70,6 +71,14 @@ function MainTabs() {
         options={{
           title: 'My Applications',
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>📋</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="Messages"
+        component={ChatListScreen}
+        options={{
+          title: 'Messages',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>💬</Text>,
         }}
       />
       <Tab.Screen
