@@ -35,6 +35,8 @@ interface LocalState {
   hydrateSession: () => Promise<void>;
   featureFlags: Record<string, boolean>;
   setFeatureFlag: (flag: string, enabled: boolean) => void;
+  schemaVersion: number;
+  setSchemaVersion: (version: number) => void;
 }
 
 export const useLocalStore = create<LocalState>()(
@@ -137,6 +139,11 @@ export const useLocalStore = create<LocalState>()(
           featureFlags: { ...state.featureFlags, [flag]: enabled },
         }));
       },
+
+      schemaVersion: 0,
+      setSchemaVersion: (version) => {
+        set({ schemaVersion: version });
+      },
     }),
     {
       name: 'smart83-local-storage',
@@ -145,6 +152,7 @@ export const useLocalStore = create<LocalState>()(
       partialize: (state) => ({
         swipeOutbox: state.swipeOutbox,
         featureFlags: state.featureFlags,
+        schemaVersion: state.schemaVersion,
         // activeSession is handled manually via SecureStore for security
       }),
     }
