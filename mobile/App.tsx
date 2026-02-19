@@ -6,6 +6,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { queryClient } from './src/services/queryClient';
+import { Text, View } from 'react-native';
 import { syncService } from './src/services/syncService';
 import { useLocalStore } from './src/store/localStore';
 
@@ -55,7 +56,7 @@ function MainTabs() {
         component={FeedScreen}
         options={{
           title: 'Job Feed',
-          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>🎯</span>,
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🎯</Text>,
         }}
       />
       <Tab.Screen
@@ -63,7 +64,7 @@ function MainTabs() {
         component={ApplicationsScreen}
         options={{
           title: 'My Applications',
-          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>📋</span>,
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>📋</Text>,
         }}
       />
       <Tab.Screen
@@ -71,7 +72,7 @@ function MainTabs() {
         component={ProfileScreen}
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>👤</span>,
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>👤</Text>,
         }}
       />
       <Tab.Screen
@@ -79,7 +80,7 @@ function MainTabs() {
         component={SettingsScreen}
         options={{
           title: 'Settings',
-          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>⚙️</span>,
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>⚙️</Text>,
         }}
       />
     </Tab.Navigator>
@@ -108,7 +109,12 @@ function AuthStack() {
 
 export default function App() {
   const activeSession = useLocalStore((state) => state.activeSession);
+  const hydrateSession = useLocalStore((state) => state.hydrateSession);
   const isAuthenticated = !!activeSession;
+
+  useEffect(() => {
+    hydrateSession();
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -145,11 +151,13 @@ export default function App() {
     <ErrorBoundary>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <QueryClientProvider client={queryClient}>
-        <NavigationContainer linking={linking as any}>
-          {isAuthenticated ? <MainTabs /> : <AuthStack />}
-        </NavigationContainer>
-          <NeedsAttentionSheet />
-          <NetworkStatusBanner />
+          <NavigationContainer linking={linking as any}>
+            <View style={{ flex: 1 }}>
+              {isAuthenticated ? <MainTabs /> : <AuthStack />}
+              <NeedsAttentionSheet />
+              <NetworkStatusBanner />
+            </View>
+          </NavigationContainer>
         </QueryClientProvider>
       </GestureHandlerRootView>
     </ErrorBoundary>

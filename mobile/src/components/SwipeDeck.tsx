@@ -93,8 +93,15 @@ export const SwipeDeck: React.FC<SwipeDeckProps> = ({ jobs, onJobsExhausted }) =
     };
   });
 
-  const intentOverlayStyle = useAnimatedStyle(() => {
-    const opacity = Math.abs(translateX.value) / SWIPE_THRESHOLD;
+  const applyOverlayStyle = useAnimatedStyle(() => {
+    const opacity = translateX.value > 0 ? translateX.value / SWIPE_THRESHOLD : 0;
+    return {
+      opacity: Math.min(opacity, 1),
+    };
+  });
+
+  const dismissOverlayStyle = useAnimatedStyle(() => {
+    const opacity = translateX.value < 0 ? -translateX.value / SWIPE_THRESHOLD : 0;
     return {
       opacity: Math.min(opacity, 1),
     };
@@ -129,8 +136,7 @@ export const SwipeDeck: React.FC<SwipeDeckProps> = ({ jobs, onJobsExhausted }) =
             style={[
               styles.intentOverlay,
               styles.applyOverlay,
-              intentOverlayStyle,
-              { opacity: translateX.value > 0 ? intentOverlayStyle.opacity : 0 },
+              applyOverlayStyle,
             ]}
           >
             <Animated.Text style={styles.intentText}>APPLY</Animated.Text>
@@ -140,8 +146,7 @@ export const SwipeDeck: React.FC<SwipeDeckProps> = ({ jobs, onJobsExhausted }) =
             style={[
               styles.intentOverlay,
               styles.dismissOverlay,
-              intentOverlayStyle,
-              { opacity: translateX.value < 0 ? intentOverlayStyle.opacity : 0 },
+              dismissOverlayStyle,
             ]}
           >
             <Animated.Text style={styles.intentText}>PASS</Animated.Text>

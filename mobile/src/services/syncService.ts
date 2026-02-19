@@ -79,12 +79,19 @@ class SyncService {
           });
         } else {
           // Regular error - retry with exponential backoff
-          const maxRetries = 3;
+          const maxRetries = 5;
           if (intent.retryCount < maxRetries) {
-            updateSwipeIntent(intent.id, {
-              status: 'pending',
-              retryCount: intent.retryCount + 1,
-            });
+            // Calculate delay: 2^retryCount * 1000ms (1s, 2s, 4s, 8s, 16s)
+            const delay = Math.pow(2, intent.retryCount) * 1000;
+            
+            console.log(`Retrying intent ${intent.id} in ${delay}ms (attempt ${intent.retryCount + 1})`);
+            
+            setTimeout(() => {
+              updateSwipeIntent(intent.id, {
+                status: 'pending',
+                retryCount: intent.retryCount + 1,
+              });
+            }, delay);
           } else {
             // Max retries reached
             updateSwipeIntent(intent.id, {

@@ -32,6 +32,7 @@ interface LocalState {
   } | null;
   showNeedsAttentionSheet: (message: string, field?: string, intentId?: string) => void;
   hideNeedsAttentionSheet: () => void;
+  hydrateSession: () => Promise<void>;
 }
 
 export const useLocalStore = create<LocalState>()(
@@ -80,10 +81,22 @@ export const useLocalStore = create<LocalState>()(
       
       setActiveSession: (session) => {
         set({ activeSession: session });
+        if (session) {
+          import('../utils/security').then(({ securelyStore }) => {
+            securelyStore('active_session', JSON.stringify(session));
+          });
+        } else {
+          import('../utils/security').then(({ securelyDelete }) => {
+            securelyDelete('active_session');
+          });
+        }
       },
 
       clearSession: () => {
         set({ activeSession: null });
+        import('../utils/security').then(({ securelyDelete }) => {
+          securelyDelete('active_session');
+        });
       },
 
       // UI State
@@ -103,14 +116,26 @@ export const useLocalStore = create<LocalState>()(
       hideNeedsAttentionSheet: () => {
         set({ needsAttentionSheet: null });
       },
+
+      hydrateSession: async () => {
+        const { securelyRetrieve } = await import('../utils/security');
+        const storedSession = await securelyRetrieve('active_session');
+        if (storedSession) {
+          try {
+            set({ activeSession: JSON.parse(storedSession) });
+          } catch (e) {
+            console.error('Failed to parse stored session', e);
+          }
+        }
+      },
     }),
     {
       name: 'smart83-local-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      // Only persist critical data
+      // Only persist non-sensitive critical data
       partialize: (state) => ({
         swipeOutbox: state.swipeOutbox,
-        activeSession: state.activeSession,
+        // activeSession is handled manually via SecureStore for security
       }),
     }
   )
