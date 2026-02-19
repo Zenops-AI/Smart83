@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { mockApiClient } from '../services/mockApiClient';
+import { queryClient } from '../services/queryClient';
 import { SwipeDeck } from '../components/SwipeDeck';
 import { JobFilters, JobFilterOptions } from '../components/JobFilters';
 import { featureFlags } from '../services/featureFlags';
@@ -44,7 +45,7 @@ export const FeedScreen: React.FC = () => {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#4F46E5" />
-        <Text style={styles.loadingText}>Loading jobs...</Text>
+        <Text style={styles.loadingText}>Finding the best opportunities for you...</Text>
       </View>
     );
   }
@@ -52,11 +53,17 @@ export const FeedScreen: React.FC = () => {
   if (error) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorIcon}>⚠️</Text>
-        <Text style={styles.errorTitle}>Failed to Load Jobs</Text>
+        <Text style={styles.errorIcon}>📡</Text>
+        <Text style={styles.errorTitle}>Connection Issue</Text>
         <Text style={styles.errorText}>
-          Please check your connection and try again
+          We're having trouble reaching the server. Your offline swipes are still safe!
         </Text>
+        <TouchableOpacity 
+          style={styles.retryButton}
+          onPress={() => queryClient.invalidateQueries({ queryKey: ['jobFeed'] })}
+        >
+          <Text style={styles.retryButtonText}>Try Again</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -222,5 +229,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
     textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: 24,
+    backgroundColor: '#4F46E5',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  retryButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

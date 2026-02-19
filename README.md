@@ -8,153 +8,105 @@ This repository contains the candidate-facing mobile application, built for spee
 
 ---
 
-## Quick links
+## 🚀 Quick Links
 
-- Docs: [Frontend Developer Documentation](./docs/frontend-responsibilities.md)  
-- Backend docs: ./docs/backend.md (placeholder)  
-- Contributing: ./CONTRIBUTING.md (placeholder)  
-- Code owners: ./.github/CODEOWNERS (optional)
-
----
-
-## Why Smart83
-
-Applying for jobs — especially government roles — is slow, repetitive, and expensive.
-
-Smart83 replaces:
-
-- Repeated form filling
-- Printing, scanning, emailing
-- Manual Z83 completion
-
-With:
-
-- One canonical profile
-- Swipe-to-apply intent
-- Automatic form generation
-- Structured, auditable submissions
+- **Documentation:** [Frontend Developer Documentation](./docs/frontend-guide.md)
+- **CI/CD Guide:** [Automated Pipeline Documentation](./docs/cicd-guide.md)
+- **Deployment:** [Deployment Guide](./mobile/DEPLOYMENT_GUIDE.md)
+- **Project Summary:** [Phase 2 Completion Summary](./mobile/PROJECT_SUMMARY.md)
 
 ---
 
-## Core principles
+## 💡 Why Smart83?
 
-- Swipe = Commit — a swipe right authorises an application.  
-- Zero friction — no forced signup, no blocking spinners.  
-- Offline first — works on low-end devices and poor networks.  
-- Deterministic — same input always produces the same output.  
-- Backend-enforced security — frontend does not grant access.
+Applying for jobs — especially government roles — is slow, repetitive, and expensive. Smart83 replaces repeated form filling, printing, scanning, and manual Z83 completion with:
 
----
-
-## App architecture (high level)
-
-```
-Candidate Intent (Swipe)
-        ↓
-Offline Queue (Local)
-        ↓
-Backend Validation & Autofill
-        ↓
-Immutable Application Submission
-        ↓
-Employer Review & Status Updates
-```
+- **One Canonical Profile:** A single source of truth for all applications.
+- **Swipe-to-Apply:** A frictionless intent-based application process.
+- **Automatic Form Generation:** Instant, accurate Z83 and custom form generation.
+- **Structured Submissions:** Auditable and immutable application artifacts.
 
 ---
 
-## Key features
+## 🏗️ Architecture & Core Services
 
-- Swipe-based job discovery and one-click applications  
-- Canonical profile & document vault  
-- Z83 auto-fill for government jobs (template-based)  
-- Offline queueing with background sync and idempotent retries  
-- Application tracking with realtime updates
+The application is built with an **Offline-First** philosophy, ensuring a smooth experience even on poor networks.
+
+### 1. Swipe Engine & Offline Queue
+The core interaction is a swipe-based feed. A swipe right creates an **Intent**, which is queued in a local outbox and synchronized with the backend using an idempotent retry mechanism with **Exponential Backoff**.
+
+### 2. Security & Persistence
+- **Secure Storage:** Sensitive data like authentication tokens are stored in the device's native Keychain/Keystore via `expo-secure-store`.
+- **Local State:** Non-sensitive state is persisted using `Zustand` and `AsyncStorage`.
+- **Database Migrations:** A robust `MigrationService` handles schema versioning and data integrity across app updates.
+
+### 3. Performance & Optimization
+- **Memoization:** High-frequency components like `JobCard` are memoized to prevent unnecessary re-renders.
+- **Native Acceleration:** Animations utilize GPU-accelerated rasterization for 60FPS performance.
+- **Image Caching:** Background pre-fetching of assets ensures a lag-free visual experience.
+
+### 4. Feature Management
+- **Feature Flags:** Remote toggling of features with deterministic gradual rollout logic based on user IDs.
 
 ---
 
-## Tech stack (frontend)
+## 🛠️ Tech Stack
 
-- React Native (Expo)
-- TypeScript
-- TanStack Query (server state)
-- Zustand (local/global state)
-- Reanimated + Gesture Handler (swipe UX)
-- SQLite / AsyncStorage (offline persistence)
-
-Backend: Supabase (Postgres, Auth, Storage), RLS, and Edge Functions.
+- **Framework:** React Native (Expo)
+- **Language:** TypeScript
+- **State Management:** Zustand (Local), TanStack Query (Server)
+- **Animations:** React Native Reanimated + Gesture Handler
+- **Security:** Expo Secure Store
+- **CI/CD:** GitHub Actions + Expo Application Services (EAS)
 
 ---
 
-## Repository structure
+## 📂 Repository Structure
 
-```
-/src
-  /components        # Reusable UI components
-  /screens           # App screens
-  /services          # API, uploads, realtime, offline queue
-  /store             # Session, sync, profile state
-  /utils             # Helpers and formatters
-  /assets            # Icons, fonts
+```text
+/mobile
+  /src
+    /components        # Reusable UI components (SwipeDeck, JobCard, etc.)
+    /screens           # App screens (Feed, Profile, Applications)
+    /services          # Core logic (API, Sync, FeatureFlags, Migrations)
+    /store             # Global state management (Zustand)
+    /utils             # Security, accessibility, and helpers
+    /i18n              # Internationalization strings
+  /docs                # Detailed technical documentation
 ```
 
 ---
 
-## Developer concepts (short)
+## 🚦 Getting Started
 
-- Swipe engine: feed is a queue; swipe advances UI; network reconciliation runs in background.  
-- Offline queue: persist swipe intents locally; retry when online; events must be idempotent.  
-- Canonical profile: single source of truth used for all auto-fills.  
-- Form autofill engine: template-based (Z83 = Template v1), produces immutable submission artifacts.
+### Prerequisites
+- Node.js 18+
+- Expo CLI (`npm install -g expo-cli`)
+- iOS Simulator or Android Emulator
 
-See docs/frontend-responsibilities.md for full details, diagrams, and payload examples.
-
----
-
-## Non-negotiable rules
-
-- Swipe Right must never block UI.  
-- Never re-prompt confirmed fields.  
-- Never re-upload documents unnecessarily.  
-- Never log PII or permanent document URLs.  
-- Never bypass backend validation.
-
----
-
-## Environment setup
-
-Prerequisites: Node.js 18+, Expo CLI, Yarn or npm
-
-Install:
-
+### Installation
 ```bash
+cd mobile
 npm install
-# or
-yarn install
 ```
 
-Run (development):
-
+### Running the App
 ```bash
-expo start
+npx expo start
 ```
 
 ---
 
-## Contribution
+## 🧪 Quality Assurance
 
-- Use feature branches.  
-- PRs require review.  
-- Keep payloads minimal and respect offline-first design.  
-- Add/update docs in /docs when you change UX or architecture.
+We maintain high code quality through automated checks:
 
----
-
-## License
-
-Proprietary — All rights reserved.
+- **Linting & Type Checking:** `npm run lint` / `npx tsc --noEmit`
+- **Unit Testing:** `npm test`
+- **CI/CD:** Every PR is automatically validated via GitHub Actions.
 
 ---
 
-## Questions / Help
+## 📜 License
 
-Read the frontend and backend developer documentation first. If something is unclear after that, open an issue or contact the maintainers listed in CODEOWNERS.
+Proprietary — All rights reserved. © 2026 Zenops-AI.
