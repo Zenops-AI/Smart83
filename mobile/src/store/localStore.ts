@@ -33,6 +33,8 @@ interface LocalState {
   showNeedsAttentionSheet: (message: string, field?: string, intentId?: string) => void;
   hideNeedsAttentionSheet: () => void;
   hydrateSession: () => Promise<void>;
+  featureFlags: Record<string, boolean>;
+  setFeatureFlag: (flag: string, enabled: boolean) => void;
 }
 
 export const useLocalStore = create<LocalState>()(
@@ -128,6 +130,13 @@ export const useLocalStore = create<LocalState>()(
           }
         }
       },
+
+      featureFlags: {},
+      setFeatureFlag: (flag, enabled) => {
+        set((state) => ({
+          featureFlags: { ...state.featureFlags, [flag]: enabled },
+        }));
+      },
     }),
     {
       name: 'smart83-local-storage',
@@ -135,6 +144,7 @@ export const useLocalStore = create<LocalState>()(
       // Only persist non-sensitive critical data
       partialize: (state) => ({
         swipeOutbox: state.swipeOutbox,
+        featureFlags: state.featureFlags,
         // activeSession is handled manually via SecureStore for security
       }),
     }

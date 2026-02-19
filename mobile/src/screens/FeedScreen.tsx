@@ -4,8 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { mockApiClient } from '../services/mockApiClient';
 import { SwipeDeck } from '../components/SwipeDeck';
 import { JobFilters, JobFilterOptions } from '../components/JobFilters';
+import { featureFlags } from '../services/featureFlags';
+import { useLocalStore } from '../store/localStore';
 
 export const FeedScreen: React.FC = () => {
+  const activeSession = useLocalStore((state) => state.activeSession);
+  const isAiSuggestionsEnabled = featureFlags.isEnabled('ai_career_suggestions', activeSession?.user?.id);
+  
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<JobFilterOptions>({
     searchQuery: '',
@@ -59,6 +64,16 @@ export const FeedScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      {/* Header with AI Badge */}
+      <View style={styles.header}>
+        <Text style={styles.title}>Job Feed</Text>
+        {isAiSuggestionsEnabled && (
+          <View style={styles.aiBadge}>
+            <Text style={styles.aiBadgeText}>AI Optimized</Text>
+          </View>
+        )}
+      </View>
+
       {/* Filter Button */}
       <TouchableOpacity
         style={styles.filterButton}
@@ -90,9 +105,35 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f5',
   },
+  header: {
+    padding: 20,
+    paddingTop: 60,
+    backgroundColor: '#fff',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+  },
+  aiBadge: {
+    backgroundColor: '#E3F2FD',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#2196F3',
+  },
+  aiBadgeText: {
+    color: '#1976D2',
+    fontSize: 12,
+    fontWeight: '600',
+  },
   filterButton: {
     position: 'absolute',
-    top: 16,
+    top: 65,
     right: 16,
     flexDirection: 'row',
     alignItems: 'center',

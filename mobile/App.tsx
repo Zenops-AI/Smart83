@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { queryClient } from './src/services/queryClient';
 import { Text, View } from 'react-native';
 import { syncService } from './src/services/syncService';
+import { featureFlags } from './src/services/featureFlags';
 import { useLocalStore } from './src/store/localStore';
 
 // Screens
@@ -114,6 +115,7 @@ export default function App() {
 
   useEffect(() => {
     hydrateSession();
+    featureFlags.syncWithRemote();
   }, []);
 
   useEffect(() => {
