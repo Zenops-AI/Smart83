@@ -1,0 +1,157 @@
+import { NavigationContainer } from '@react-navigation/native';
+import { linking } from './src/navigation/linking';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { QueryClientProvider } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { queryClient } from './src/services/queryClient';
+import { syncService } from './src/services/syncService';
+import { useLocalStore } from './src/store/localStore';
+
+// Screens
+import { LoginScreen } from './src/screens/LoginScreen';
+import { RegisterScreen } from './src/screens/RegisterScreen';
+import { FeedScreen } from './src/screens/FeedScreen';
+import { ApplicationsScreen } from './src/screens/ApplicationsScreen';
+import { ProfileScreen } from './src/screens/ProfileScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
+import { NeedsAttentionSheet } from './src/components/NeedsAttentionSheet';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { NetworkStatusBanner } from './src/components/NetworkStatusBanner';
+import { getDevicePushToken, registerNotificationListeners } from './src/services/notificationService';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        tabBarActiveTintColor: '#4F46E5',
+        tabBarInactiveTintColor: '#999',
+        tabBarStyle: {
+          borderTopWidth: 1,
+          borderTopColor: '#f0f0f0',
+          paddingBottom: 8,
+          paddingTop: 8,
+          height: 60,
+        },
+        headerStyle: {
+          backgroundColor: '#fff',
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: '#f0f0f0',
+        },
+        headerTitleStyle: {
+          fontSize: 20,
+          fontWeight: '600',
+        },
+      }}
+    >
+      <Tab.Screen
+        name="Feed"
+        component={FeedScreen}
+        options={{
+          title: 'Job Feed',
+          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>🎯</span>,
+        }}
+      />
+      <Tab.Screen
+        name="Applications"
+        component={ApplicationsScreen}
+        options={{
+          title: 'My Applications',
+          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>📋</span>,
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>👤</span>,
+        }}
+      />
+      <Tab.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{
+          title: 'Settings',
+          tabBarIcon: ({ color }) => <span style={{ fontSize: 24 }}>⚙️</span>,
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+function AuthStack() {
+  const [showRegister, setShowRegister] = useState(false);
+
+  return showRegister ? (
+    <RegisterScreen
+      onRegisterSuccess={() => {
+        // Will be handled by App component
+      }}
+      onNavigateToLogin={() => setShowRegister(false)}
+    />
+  ) : (
+    <LoginScreen
+      onLoginSuccess={() => {
+        // Will be handled by App component
+      }}
+      onNavigateToRegister={() => setShowRegister(true)}
+    />
+  );
+}
+
+export default function App() {
+  const activeSession = useLocalStore((state) => state.activeSession);
+  const isAuthenticated = !!activeSession;
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      // Start sync service when user is logged in
+      syncService.start();
+
+      // Request push notification permissions and get token
+      getDevicePushToken().then((token) => {
+        if (token) {
+          console.log('Push token obtained:', token);
+          // TODO: Send token to backend in Phase 2
+        }
+      });
+
+      // Register notification listeners
+      const unsubscribe = registerNotificationListeners(
+        (notification) => {
+          console.log('Received notification:', notification);
+        },
+        (response) => {
+          console.log('User tapped notification:', response);
+          // TODO: Handle navigation based on notification data
+        }
+      );
+
+      return () => {
+        syncService.stop();
+        unsubscribe();
+      };
+    }
+  }, [isAuthenticated]);
+
+  return (
+    <ErrorBoundary>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <QueryClientProvider client={queryClient}>
+        <NavigationContainer linking={linking as any}>
+          {isAuthenticated ? <MainTabs /> : <AuthStack />}
+        </NavigationContainer>
+          <NeedsAttentionSheet />
+          <NetworkStatusBanner />
+        </QueryClientProvider>
+      </GestureHandlerRootView>
+    </ErrorBoundary>
+  );
+}
