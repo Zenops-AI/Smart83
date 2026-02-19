@@ -128,7 +128,11 @@ export const SwipeDeck: React.FC<SwipeDeckProps> = ({ jobs, onJobsExhausted }) =
 
       {/* Current card */}
       <GestureDetector gesture={panGesture}>
-        <Animated.View style={[styles.card, animatedStyle]}>
+        <Animated.View 
+          style={[styles.card, animatedStyle]}
+          shouldRasterizeIOS
+          renderToHardwareTextureAndroid
+        >
           <JobCard job={currentJob} />
           
           {/* Intent Overlays */}

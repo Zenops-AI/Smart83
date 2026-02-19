@@ -5,6 +5,7 @@ import { mockApiClient } from '../services/mockApiClient';
 import { SwipeDeck } from '../components/SwipeDeck';
 import { JobFilters, JobFilterOptions } from '../components/JobFilters';
 import { featureFlags } from '../services/featureFlags';
+import { imageCaching } from '../services/imageCaching';
 import { useLocalStore } from '../store/localStore';
 
 export const FeedScreen: React.FC = () => {
@@ -22,7 +23,17 @@ export const FeedScreen: React.FC = () => {
 
   const { data: jobFeed, isLoading, error } = useQuery({
     queryKey: ['jobFeed', filters],
-    queryFn: () => mockApiClient.getJobFeed(10),
+    queryFn: async () => {
+      const response = await mockApiClient.getJobFeed(10);
+      // Prefetch company logos if they exist
+      const logos = response.jobs
+        .map(job => (job as any).companyLogo)
+        .filter(Boolean);
+      if (logos.length > 0) {
+        imageCaching.prefetchImages(logos);
+      }
+      return response;
+    },
   });
 
   const handleApplyFilters = (newFilters: JobFilterOptions) => {

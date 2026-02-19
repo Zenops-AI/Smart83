@@ -10,6 +10,7 @@ import { Text, View } from 'react-native';
 import { syncService } from './src/services/syncService';
 import { featureFlags } from './src/services/featureFlags';
 import { migrationService } from './src/services/migrationService';
+import { performanceMonitoring } from './src/services/performanceMonitoring';
 import { useLocalStore } from './src/store/localStore';
 
 // Screens
@@ -119,6 +120,7 @@ export default function App() {
       await hydrateSession();
       await migrationService.runMigrations();
       featureFlags.syncWithRemote();
+      performanceMonitoring.recordAppStart();
     };
     initApp();
   }, []);

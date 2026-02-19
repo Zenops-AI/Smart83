@@ -12,7 +12,7 @@ interface JobCardProps {
   job: Job;
 }
 
-export const JobCard: React.FC<JobCardProps> = ({ job }) => {
+export const JobCard: React.FC<JobCardProps> = React.memo(({ job }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const flipRotation = useSharedValue(0);
 
@@ -142,7 +142,9 @@ export const JobCard: React.FC<JobCardProps> = ({ job }) => {
       </Animated.View>
     </Pressable>
   );
-};
+}, (prevProps, nextProps) => {
+  return prevProps.job.id === nextProps.job.id;
+});
 
 const styles = StyleSheet.create({
   container: {

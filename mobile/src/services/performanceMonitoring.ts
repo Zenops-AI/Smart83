@@ -22,6 +22,18 @@ interface PerformanceMetric {
 class PerformanceMonitoringService {
   private metrics: Map<string, PerformanceMetric> = new Map();
   private apiCallTimes: Map<string, number> = new Map();
+  private appStartTime: number = Date.now();
+
+  /**
+   * Record app startup time
+   */
+  recordAppStart() {
+    const duration = Date.now() - this.appStartTime;
+    if (config.enableLogging) {
+      console.log(`[Performance] App Startup: ${duration}ms`);
+    }
+    // TODO: Send to analytics
+  }
 
   /**
    * Start measuring a performance metric
