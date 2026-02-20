@@ -23,6 +23,7 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { AiSuggestionsScreen } from './src/screens/AiSuggestionsScreen';
 import { AnalyticsDashboardScreen } from './src/screens/AnalyticsDashboardScreen';
 import { ChatListScreen } from './src/screens/ChatListScreen';
+import { InterviewPrepScreen } from './src/screens/InterviewPrepScreen';
 import { NeedsAttentionSheet } from './src/components/NeedsAttentionSheet';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { NetworkStatusBanner } from './src/components/NetworkStatusBanner';
@@ -103,6 +104,14 @@ function MainTabs() {
         options={{
           title: 'Activity',
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>📊</Text>,
+        }}
+      />
+      <Tab.Screen
+        name="InterviewPrep"
+        component={InterviewPrepScreen}
+        options={{
+          title: 'Prep',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🎓</Text>,
         }}
       />
       <Tab.Screen
