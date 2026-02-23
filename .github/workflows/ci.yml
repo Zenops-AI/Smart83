@@ -23,10 +23,10 @@ jobs:
         with:
           node-version: '18'
           cache: 'npm'
-          cache-dependency-path: './mobile/package-lock.json'
+          cache-dependency-path: './mobile/package.json'
 
       - name: Install Dependencies
-        run: npm ci
+        run: npm install
 
       - name: Type Check
         run: npx tsc --noEmit
@@ -52,10 +52,10 @@ jobs:
         with:
           node-version: '18'
           cache: 'npm'
-          cache-dependency-path: './mobile/package-lock.json'
+          cache-dependency-path: './mobile/package.json'
 
       - name: Install Dependencies
-        run: npm ci
+        run: npm install
 
       - name: Setup Expo
         uses: expo/expo-github-action@v8
@@ -84,10 +84,10 @@ jobs:
         with:
           node-version: '18'
           cache: 'npm'
-          cache-dependency-path: './mobile/package-lock.json'
+          cache-dependency-path: './mobile/package.json'
 
       - name: Install Dependencies
-        run: npm ci
+        run: npm install
 
       - name: Setup Expo
         uses: expo/expo-github-action@v8
