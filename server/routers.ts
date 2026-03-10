@@ -1,10 +1,14 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
+import { z } from "zod";
+import * as db from "./db";
+import { generateJobSuggestions, analyzeApplicationPatterns } from "./services/aiSuggestions";
+import { syncUserQueue } from "./services/offlineSync";
+import { generateZ83PDF, validateZ83FormData } from "./services/z83Generator";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +21,143 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Jobs router
+  jobs: router({
+    list: publicProcedure
+      .input(z.object({ limit: z.number().default(10), offset: z.number().default(0) }))
+      .query(({ input }) => db.getJobs(input.limit, input.offset)),
+    getById: publicProcedure
+      .input(z.number())
+      .query(({ input }) => db.getJobById(input)),
+  }),
+
+  // Applications router
+  applications: router({
+    list: protectedProcedure.query(({ ctx }) => db.getUserApplications(ctx.user.id)),
+    create: protectedProcedure
+      .input(z.object({ jobId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await db.createApplication({
+          userId: ctx.user.id,
+          jobId: input.jobId,
+          status: 'submitted',
+          appliedAt: new Date(),
+          submittedAt: new Date(),
+        });
+        await db.trackEvent(ctx.user.id, 'apply', { jobId: input.jobId });
+        return result;
+      }),
+    updateStatus: protectedProcedure
+      .input(z.object({ applicationId: z.number(), status: z.string() }))
+      .mutation(({ input }) => db.updateApplicationStatus(input.applicationId, input.status)),
+  }),
+
+  // Documents router
+  documents: router({
+    list: protectedProcedure.query(({ ctx }) => db.getUserDocuments(ctx.user.id)),
+    getByType: protectedProcedure
+      .input(z.string())
+      .query(({ ctx, input }) => db.getDocumentsByType(ctx.user.id, input)),
+    upload: protectedProcedure
+      .input(z.object({ type: z.string(), name: z.string(), fileUrl: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        return db.createDocument({
+          userId: ctx.user.id,
+          type: input.type,
+          name: input.name,
+          fileUrl: input.fileUrl,
+        });
+      }),
+  }),
+
+  // Messages router
+  messages: router({
+    getConversation: protectedProcedure
+      .input(z.number())
+      .query(({ input }) => db.getConversationMessages(input)),
+    send: protectedProcedure
+      .input(z.object({ conversationId: z.number(), content: z.string(), receiverId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await db.createMessage({
+          conversationId: input.conversationId,
+          senderId: ctx.user.id,
+          receiverId: input.receiverId,
+          content: input.content,
+        });
+        await db.trackEvent(ctx.user.id, 'message_sent', { conversationId: input.conversationId });
+        return result;
+      }),
+    listConversations: protectedProcedure.query(({ ctx }) => db.getUserConversations(ctx.user.id)),
+  }),
+
+  // Analytics router
+  analytics: router({
+    getEvents: protectedProcedure
+      .input(z.object({ eventType: z.string().optional() }))
+      .query(({ ctx, input }) => db.getUserAnalytics(ctx.user.id, input.eventType)),
+    getPatterns: protectedProcedure.query(({ ctx }) => analyzeApplicationPatterns(ctx.user.id)),
+  }),
+
+  // AI Suggestions router
+  suggestions: router({
+    getJobMatches: protectedProcedure
+      .input(z.object({ limit: z.number().default(5) }))
+      .query(async ({ ctx, input }) => {
+        return generateJobSuggestions(
+          ctx.user.id,
+          {
+            name: ctx.user.name || undefined,
+            location: ctx.user.location || undefined,
+            idNumber: ctx.user.idNumber || undefined,
+          },
+          input.limit
+        );
+      }),
+  }),
+
+  // Sync router
+  sync: router({
+    syncQueue: protectedProcedure.mutation(({ ctx }) => syncUserQueue(ctx.user.id)),
+  }),
+
+  // Z83 router
+  z83: router({
+    generate: protectedProcedure
+      .input(z.object({
+        fullName: z.string(),
+        idNumber: z.string(),
+        dateOfBirth: z.string(),
+        citizenship: z.string(),
+        gender: z.string(),
+        email: z.string(),
+        phone: z.string(),
+        address: z.string(),
+        qualifications: z.array(z.string()),
+        experience: z.string(),
+        languages: z.array(z.string()),
+        references: z.array(z.object({
+          name: z.string(),
+          position: z.string(),
+          contact: z.string(),
+        })),
+      }))
+      .mutation(async ({ input }) => {
+        const validation = validateZ83FormData(input);
+        if (!validation.valid) {
+          throw new Error(validation.errors.join(', '));
+        }
+        const pdfBuffer = await generateZ83PDF(input);
+        return { success: true, size: pdfBuffer.length };
+      }),
+  }),
+
+  // Feature flags router
+  featureFlags: router({
+    isEnabled: protectedProcedure
+      .input(z.string())
+      .query(({ ctx, input }) => db.isFeatureEnabled(input, ctx.user.id)),
+    getAll: publicProcedure.query(() => db.getAllFeatureFlags()),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
