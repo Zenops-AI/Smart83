@@ -59,14 +59,14 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
         className="hidden md:flex flex-col w-64 bg-sidebar border-r border-sidebar-border fixed left-0 top-0 h-screen z-40"
       >
         {/* Logo Section */}
-        <div className="p-6 border-b border-sidebar-border">
+        <div className="p-6 border-b border-accent/30 bg-gradient-to-br from-sidebar to-sidebar/80">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-amber-400 to-amber-600 rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 via-amber-400 to-amber-600 rounded-lg flex items-center justify-center shadow-lg shadow-amber-500/40">
               <span className="text-sidebar font-bold text-lg">AM</span>
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gradient-gold">AUTOMAIK</h1>
-              <p className="text-xs text-sidebar-foreground/60">Smart Job Discovery</p>
+              <h1 className="text-lg font-bold text-gradient-rich-gold">AUTOMAIK</h1>
+              <p className="text-xs text-amber-100/70">Smart Job Discovery</p>
             </div>
           </div>
         </div>
@@ -83,8 +83,8 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
                 whileHover={{ x: 4 }}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                   isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-lg shadow-accent/20'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent/10'
+                    ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-sidebar shadow-lg shadow-amber-500/40 font-semibold'
+                    : 'text-amber-50 hover:bg-accent/15'
                 }`}
               >
                 <Icon size={20} />
@@ -97,10 +97,10 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
 
         {/* User Section */}
         <div className="border-t border-sidebar-border p-4 space-y-3">
-          <div className="px-4 py-3 rounded-lg bg-sidebar-accent/10 border border-sidebar-accent/20">
-            <p className="text-xs text-sidebar-foreground/60 uppercase font-semibold">Logged in as</p>
-            <p className="text-sm font-semibold text-sidebar-foreground truncate">{user?.name || 'User'}</p>
-            <p className="text-xs text-sidebar-foreground/50 truncate">{user?.email}</p>
+          <div className="px-4 py-3 rounded-lg bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/40">
+            <p className="text-xs text-amber-200 uppercase font-semibold">Logged in as</p>
+            <p className="text-sm font-semibold text-amber-50 truncate">{user?.name || 'User'}</p>
+            <p className="text-xs text-amber-100/60 truncate">{user?.email}</p>
           </div>
           <Button
             onClick={handleLogout}
@@ -117,14 +117,14 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 bg-sidebar border-b border-sidebar-border px-4 py-3 flex items-center justify-between z-50">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-amber-400 to-amber-600 rounded flex items-center justify-center">
+          <div className="w-8 h-8 bg-gradient-to-br from-yellow-400 via-amber-400 to-amber-600 rounded flex items-center justify-center shadow-lg shadow-amber-500/40">
             <span className="text-sidebar font-bold text-sm">AM</span>
           </div>
-          <span className="font-bold text-gradient-gold text-sm">AUTOMAIK</span>
+          <span className="font-bold text-gradient-rich-gold text-sm">AUTOMAIK</span>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 hover:bg-sidebar-accent/10 rounded-lg transition-colors"
+          className="p-2 hover:bg-accent/15 rounded-lg transition-colors"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -149,8 +149,8 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
                     onClick={() => handleNavigate(item.href)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       isActive
-                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent/10'
+                        ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-sidebar font-semibold'
+                        : 'text-amber-50 hover:bg-accent/15'
                     }`}
                   >
                     <Icon size={20} />

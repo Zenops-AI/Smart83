@@ -65,22 +65,22 @@ export default function Analytics() {
     <DashboardLayout currentPage="analytics">
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-gradient-gold mb-2">Analytics Dashboard</h1>
-          <p className="text-foreground/60">Track your job search progress and performance metrics</p>
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gradient-rich-gold mb-2">Analytics Dashboard</h1>
+          <p className="text-amber-100/70 text-lg">Track your job search progress and performance metrics</p>
         </div>
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="card-premium p-6">
+          <Card className="card-premium p-6 border-accent/40">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-foreground/60 uppercase font-semibold">Total Applications</p>
-                <p className="text-3xl font-bold text-gradient-gold mt-2">34</p>
-                <p className="text-xs text-foreground/50 mt-2">This week</p>
+                <p className="text-sm text-amber-200 uppercase font-semibold">Total Applications</p>
+                <p className="text-3xl font-bold text-gradient-rich-gold mt-2">34</p>
+                <p className="text-xs text-amber-100/60 mt-2">This week</p>
               </div>
-              <div className="p-3 bg-accent/10 rounded-lg">
-                <Target size={24} className="text-accent" />
+              <div className="p-3 bg-accent/20 rounded-lg shadow-lg shadow-amber-500/20">
+                <Target size={24} className="text-yellow-400" />
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2">
@@ -91,14 +91,14 @@ export default function Analytics() {
             </div>
           </Card>
 
-          <Card className="card-premium p-6">
+          <Card className="card-premium p-6 border-green-500/40">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-foreground/60 uppercase font-semibold">Acceptance Rate</p>
+                <p className="text-sm text-amber-200 uppercase font-semibold">Acceptance Rate</p>
                 <p className="text-3xl font-bold text-green-400 mt-2">44%</p>
-                <p className="text-xs text-foreground/50 mt-2">15 accepted</p>
+                <p className="text-xs text-amber-100/60 mt-2">15 accepted</p>
               </div>
-              <div className="p-3 bg-green-500/10 rounded-lg">
+              <div className="p-3 bg-green-500/20 rounded-lg shadow-lg shadow-green-500/20">
                 <CheckCircle size={24} className="text-green-400" />
               </div>
             </div>
@@ -109,15 +109,15 @@ export default function Analytics() {
             </div>
           </Card>
 
-          <Card className="card-premium p-6">
+          <Card className="card-premium p-6 border-accent/40">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-foreground/60 uppercase font-semibold">Jobs Viewed</p>
-                <p className="text-3xl font-bold text-accent mt-2">156</p>
-                <p className="text-xs text-foreground/50 mt-2">Unique listings</p>
+                <p className="text-sm text-amber-200 uppercase font-semibold">Jobs Viewed</p>
+                <p className="text-3xl font-bold text-yellow-400 mt-2">156</p>
+                <p className="text-xs text-amber-100/60 mt-2">Unique listings</p>
               </div>
-              <div className="p-3 bg-accent/10 rounded-lg">
-                <TrendingUp size={24} className="text-accent" />
+              <div className="p-3 bg-accent/20 rounded-lg shadow-lg shadow-amber-500/20">
+                <TrendingUp size={24} className="text-yellow-400" />
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2">
@@ -127,14 +127,14 @@ export default function Analytics() {
             </div>
           </Card>
 
-          <Card className="card-premium p-6">
+          <Card className="card-premium p-6 border-red-500/40">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-foreground/60 uppercase font-semibold">Rejection Rate</p>
+                <p className="text-sm text-amber-200 uppercase font-semibold">Rejection Rate</p>
                 <p className="text-3xl font-bold text-red-400 mt-2">24%</p>
-                <p className="text-xs text-foreground/50 mt-2">8 rejected</p>
+                <p className="text-xs text-amber-100/60 mt-2">8 rejected</p>
               </div>
-              <div className="p-3 bg-red-500/10 rounded-lg">
+              <div className="p-3 bg-red-500/20 rounded-lg shadow-lg shadow-red-500/20">
                 <AlertCircle size={24} className="text-red-400" />
               </div>
             </div>
@@ -149,8 +149,8 @@ export default function Analytics() {
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Application Trend */}
-          <Card className="card-premium p-6">
-            <h2 className="text-lg font-semibold text-gradient-gold mb-4">Application Trend</h2>
+          <Card className="card-premium p-6 border-accent/40">
+            <h2 className="text-lg font-semibold text-gradient-rich-gold mb-4">Application Trend</h2>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={applicationTrend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(212, 175, 55, 0.1)" />
@@ -172,8 +172,8 @@ export default function Analytics() {
           </Card>
 
           {/* Application Status */}
-          <Card className="card-premium p-6">
-            <h2 className="text-lg font-semibold text-gradient-gold mb-4">Application Status</h2>
+          <Card className="card-premium p-6 border-accent/40">
+            <h2 className="text-lg font-semibold text-gradient-rich-gold mb-4">Application Status</h2>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
@@ -202,8 +202,8 @@ export default function Analytics() {
         </div>
 
         {/* Job Search Metrics */}
-        <Card className="card-premium p-6">
-          <h2 className="text-lg font-semibold text-gradient-gold mb-4">Job Search Funnel</h2>
+        <Card className="card-premium p-6 border-accent/40">
+          <h2 className="text-lg font-semibold text-gradient-rich-gold mb-4">Job Search Funnel</h2>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={jobSearchMetrics}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(212, 175, 55, 0.1)" />
@@ -222,22 +222,22 @@ export default function Analytics() {
 
         {/* Performance Insights */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="card-premium p-6">
-            <h3 className="text-sm font-semibold text-foreground/60 uppercase mb-3">Best Performing Day</h3>
-            <p className="text-2xl font-bold text-accent">Friday</p>
-            <p className="text-sm text-foreground/50 mt-2">8 applications submitted</p>
+          <Card className="card-premium p-6 border-accent/40">
+            <h3 className="text-sm font-semibold text-amber-200 uppercase mb-3">Best Performing Day</h3>
+            <p className="text-2xl font-bold text-yellow-400">Friday</p>
+            <p className="text-sm text-amber-100/60 mt-2">8 applications submitted</p>
           </Card>
 
-          <Card className="card-premium p-6">
-            <h3 className="text-sm font-semibold text-foreground/60 uppercase mb-3">Avg Time to Apply</h3>
-            <p className="text-2xl font-bold text-accent">2.3 min</p>
-            <p className="text-sm text-foreground/50 mt-2">Per job listing</p>
+          <Card className="card-premium p-6 border-accent/40">
+            <h3 className="text-sm font-semibold text-amber-200 uppercase mb-3">Avg Time to Apply</h3>
+            <p className="text-2xl font-bold text-yellow-400">2.3 min</p>
+            <p className="text-sm text-amber-100/60 mt-2">Per job listing</p>
           </Card>
 
-          <Card className="card-premium p-6">
-            <h3 className="text-sm font-semibold text-foreground/60 uppercase mb-3">Response Time</h3>
-            <p className="text-2xl font-bold text-accent">3.2 days</p>
-            <p className="text-sm text-foreground/50 mt-2">Average from submission</p>
+          <Card className="card-premium p-6 border-accent/40">
+            <h3 className="text-sm font-semibold text-amber-200 uppercase mb-3">Response Time</h3>
+            <p className="text-2xl font-bold text-yellow-400">3.2 days</p>
+            <p className="text-sm text-amber-100/60 mt-2">Average from submission</p>
           </Card>
         </div>
       </div>
