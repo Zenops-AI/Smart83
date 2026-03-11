@@ -65,6 +65,14 @@ export default function JobDiscovery() {
     setIsModalOpen(true);
   };
 
+  // Debug logging
+  useEffect(() => {
+    console.log('[JobDiscovery] Jobs loaded:', jobs.length, 'jobs');
+    if (jobs.length > 0) {
+      console.log('[JobDiscovery] First job:', jobs[0]);
+    }
+  }, [jobs]);
+
   return (
     <div className="flex h-screen bg-background">
       <CollapsibleSidebar
