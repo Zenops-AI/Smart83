@@ -1,200 +1,202 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/_core/hooks/useAuth';
-import { trpc } from '@/lib/trpc';
-import { SwipeDeck, type Job } from '@/components/SwipeDeck';
-import { JobDetailsSheet } from '@/components/JobDetailsSheet';
-import { Button } from '@/components/ui/button';
-import { AlertCircle, RefreshCw, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { SwipeDeck } from '@/components/SwipeDeck';
+import { JobDetailsModal } from '@/components/JobDetailsModal';
+import { CollapsibleSidebar } from '@/components/CollapsibleSidebar';
+import { useOutbox } from '@/hooks/useOutbox';
+import { useJobFilters } from '@/hooks/useJobFilters';
+import { fetchJobs, type Job } from '@/lib/jobsApi';
 import { toast } from 'sonner';
+import type { Z83Profile } from '@/types/z83';
+
+// Mock jobs data for development/fallback
+const MOCK_JOBS: Job[] = [
+  {
+    id: '1',
+    title: 'Data Analyst',
+    employer: 'Department of Labour',
+    location: 'Pretoria',
+    salary: 'R 450,000 - R 550,000 p.a.',
+    description: 'Join our analytics team to drive data-driven decision making across government services.',
+    url: 'https://example.com/job/1',
+    source: 'gov.za',
+    isGovernment: true,
+    requiresZ83: true,
+    isVerified: true,
+    qualifications: ['Excel', 'Python', 'SQL'],
+    postedAt: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    title: 'Software Engineer',
+    employer: 'National Treasury',
+    location: 'Cape Town',
+    salary: 'R 600,000 - R 750,000 p.a.',
+    description: 'Build scalable systems for financial management.',
+    url: 'https://example.com/job/2',
+    source: 'gov.za',
+    isGovernment: true,
+    requiresZ83: true,
+    isVerified: true,
+    qualifications: ['React', 'Node.js', 'PostgreSQL'],
+    postedAt: new Date().toISOString(),
+  },
+  {
+    id: '3',
+    title: 'Project Manager',
+    employer: 'Acme Corp',
+    location: 'Johannesburg',
+    salary: 'R 500,000 - R 650,000 p.a.',
+    description: 'Lead cross-functional teams in delivering enterprise software solutions.',
+    url: 'https://example.com/job/3',
+    source: 'indeed',
+    isGovernment: false,
+    requiresZ83: false,
+    isVerified: true,
+    qualifications: ['PMP', 'Leadership'],
+    postedAt: new Date().toISOString(),
+  },
+  {
+    id: '4',
+    title: 'UX Designer',
+    employer: 'Department of Health',
+    location: 'Durban',
+    salary: 'R 380,000 - R 480,000 p.a.',
+    description: 'Design user-centric interfaces for healthcare systems.',
+    url: 'https://example.com/job/4',
+    source: 'gov.za',
+    isGovernment: true,
+    requiresZ83: true,
+    isVerified: false,
+    qualifications: ['Figma', 'User Research'],
+    postedAt: new Date().toISOString(),
+  },
+  {
+    id: '5',
+    title: 'DevOps Engineer',
+    employer: 'Tech Innovations Ltd',
+    location: 'Remote',
+    salary: 'R 550,000 - R 700,000 p.a.',
+    description: 'Manage cloud infrastructure and CI/CD pipelines.',
+    url: 'https://example.com/job/5',
+    source: 'linkedin',
+    isGovernment: false,
+    requiresZ83: false,
+    isVerified: true,
+    qualifications: ['AWS', 'Docker', 'Kubernetes'],
+    postedAt: new Date().toISOString(),
+  },
+];
 
 /**
- * Job Discovery Page - Main interface for browsing and applying to jobs
+ * Job Discovery Page - Swipe through jobs with smart83-frontend design
  */
 export default function JobDiscovery() {
-  const { user, isAuthenticated } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(true);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [showDetails, setShowDetails] = useState(false);
-  const [offset, setOffset] = useState(0);
-
-  // Fetch jobs from backend
-  const { data: jobsData, isLoading, error, refetch } = trpc.jobs.list.useQuery({
-    limit: 20,
-    offset,
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [profile, setProfile] = useState<Z83Profile>({
+    id: '',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    identity: { surname: '', firstNames: '', dateOfBirth: '', identityNumber: '', race: '', gender: '', disabilityStatus: false, saCitizenship: true, workPermit: false, criminalRecord: false, dismissalStatus: false },
+    contact: { preferredMethod: '', contactNumber: '', emailAddress: '', postalAddress: '' },
+    languages: [],
+    qualifications: [],
+    workExperience: [],
+    references: [],
+    declaration: { accepted: false },
+    completionPercentage: 0,
   });
 
-  // Apply to job mutation
-  const applyMutation = trpc.applications.create.useMutation({
-    onSuccess: () => {
-      toast.success('Application submitted successfully!');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to submit application');
-    },
-  });
+  const { filters } = useJobFilters();
+  const { addEntry, getPendingCount, syncStatus } = useOutbox();
 
-  // Load initial jobs
+  // Fetch jobs from API on mount and when filters change
   useEffect(() => {
-    if (jobsData) {
-      setJobs(jobsData);
-    }
-  }, [jobsData]);
+    const loadJobs = async () => {
+      setIsLoadingJobs(true);
+      try {
+        let fetchedJobs = await fetchJobs({
+          isGovernment: undefined,
+          requiresZ83: undefined,
+          location: filters.locations && filters.locations.length > 0 
+            ? filters.locations[0] 
+            : undefined,
+        });
+        
+        if (fetchedJobs.length === 0) {
+          console.log('API returned no jobs, using mock data for development');
+          fetchedJobs = MOCK_JOBS;
+        }
+        
+        setJobs(fetchedJobs);
+      } catch (error) {
+        console.error('Failed to load jobs:', error);
+        console.log('Using mock data as fallback');
+        setJobs(MOCK_JOBS);
+        toast.info('Using demo jobs. Connect to scraper API for live data.');
+      } finally {
+        setIsLoadingJobs(false);
+      }
+    };
 
-  // Redirect if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
-        <div className="text-center">
-          <AlertCircle size={48} className="text-red-500 mx-auto mb-4" />
-          <p className="text-gray-700 font-medium">Please log in to discover jobs</p>
-        </div>
-      </div>
-    );
-  }
+    loadJobs();
+  }, [filters]);
 
-  const handleApply = async (jobId: number) => {
-    try {
-      await applyMutation.mutateAsync({ jobId });
-    } catch (err) {
-      console.error('Failed to apply:', err);
-    }
+  // Handle job apply
+  const handleApplyJob = async (job: Job) => {
+    await addEntry('APPLY', job.id, { jobTitle: job.title });
+    toast.success(`Applied to ${job.title}`);
   };
 
-  const handleDismiss = (jobId: number) => {
-    // Track dismissal event
-    console.log('Dismissed job:', jobId);
+  // Handle job dismiss
+  const handleDismissJob = async (job: Job) => {
+    await addEntry('DISMISS', job.id, { jobTitle: job.title });
+    toast.info(`Dismissed ${job.title}`);
   };
 
-  const handleViewDetails = (job: Job) => {
+  // Handle job detail view
+  const handleViewJobDetails = (job: Job) => {
     setSelectedJob(job);
-    setShowDetails(true);
-  };
-
-  const handleLoadMore = () => {
-    setOffset(prev => prev + 20);
-  };
-
-  const handleRefresh = () => {
-    setOffset(0);
-    refetch();
-  };
-
-  const handleReset = () => {
-    setJobs([]);
-    setOffset(0);
-    refetch();
+    setIsModalOpen(true);
   };
 
   return (
-    <div className="w-full h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 shadow-sm">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                Discover Jobs
-              </h1>
-              <p className="text-sm text-gray-600 mt-1">
-                Swipe right to apply, left to pass
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleRefresh}
-                className="gap-2"
-              >
-                <RefreshCw size={16} />
-                <span className="hidden sm:inline">Refresh</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleReset}
-                className="gap-2"
-              >
-                <RotateCcw size={16} />
-                <span className="hidden sm:inline">Reset</span>
-              </Button>
+    <div className="flex h-screen bg-background">
+      <CollapsibleSidebar
+        currentPage="discovery"
+        onNavigate={() => {}}
+        profile={profile}
+        pendingSyncCount={getPendingCount()}
+        syncStatus={syncStatus}
+      />
+
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {isLoadingJobs ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-muted-foreground">Loading jobs...</p>
             </div>
           </div>
-        </div>
+        ) : (
+          <SwipeDeck
+            jobs={jobs}
+            onApply={handleApplyJob}
+            onDismiss={handleDismissJob}
+            onViewDetails={handleViewJobDetails}
+          />
+        )}
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 overflow-hidden px-4 sm:px-6 py-6">
-        <div className="max-w-2xl mx-auto h-full">
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-              <p className="text-red-700 text-sm font-medium">
-                Failed to load jobs. Please try again.
-              </p>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => refetch()}
-                className="mt-2"
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-
-          {/* Swipe Deck */}
-          <div className="h-full bg-white rounded-2xl shadow-xl overflow-hidden">
-            <SwipeDeck
-              jobs={jobs}
-              isLoading={isLoading}
-              onApply={handleApply}
-              onDismiss={handleDismiss}
-              onViewDetails={handleViewDetails}
-              onEmpty={() => {
-                if (jobs.length > 0 && offset === 0) {
-                  // Only show if we've gone through all jobs
-                  handleLoadMore();
-                }
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Footer with Load More */}
-      {jobs.length > 0 && (
-        <div className="bg-white border-t border-gray-200 px-4 sm:px-6 py-4">
-          <div className="max-w-2xl mx-auto flex justify-center">
-            <Button
-              onClick={handleLoadMore}
-              disabled={isLoading}
-              className="gap-2"
-            >
-              {isLoading ? (
-                <>
-                  <RefreshCw size={16} className="animate-spin" />
-                  Loading...
-                </>
-              ) : (
-                'Load More Jobs'
-              )}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Job Details Sheet */}
-      {selectedJob && (
-        <JobDetailsSheet
-          job={selectedJob}
-          isOpen={showDetails}
-          onClose={() => setShowDetails(false)}
-          onApply={() => {
-            handleApply(selectedJob.id);
-            setShowDetails(false);
-          }}
-        />
-      )}
+      {/* Job Details Modal */}
+      <JobDetailsModal
+        job={selectedJob}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onApply={handleApplyJob}
+        onDismiss={handleDismissJob}
+      />
     </div>
   );
 }

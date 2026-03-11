@@ -1,227 +1,113 @@
-import { motion } from 'framer-motion';
-import { MapPin, DollarSign, Briefcase, ChevronUp } from 'lucide-react';
-import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CheckCircle2, Shield, ThumbsUp, ThumbsDown } from 'lucide-react';
 
-export interface JobCardProps {
-  id: number;
-  title: string;
-  company: string;
-  location: string | null;
-  salary: string | null;
-  description: string | null;
-  requirements: unknown;
-  formType: string | null;
-  onApply: () => void;
-  onDismiss: () => void;
-  onViewDetails: () => void;
-  isExpanded?: boolean;
-  swipeOffset?: number;
-  swipeDirection?: 'left' | 'right' | 'none';
+interface JobCardProps {
+  job: any;
+  isActive: boolean;
+  onApply?: () => void;
+  onDismiss?: () => void;
 }
 
 /**
- * JobCard Component - Displays a single job listing with swipe gestures
- * Supports expand/collapse for detailed view
+ * Smart83 Job Card Component
+ * 
+ * Design Philosophy: Civic Minimalism
+ * - Clear visual hierarchy with serif headings
+ * - Eligibility indicators (Z83 requirement, verification status)
+ * - Minimal, distraction-free layout
+ * - Accessibility-first: high contrast, clear focus states
  */
-export function JobCard({
-  id,
-  title,
-  company,
-  location,
-  salary,
-  description,
-  requirements,
-  formType,
-  onApply,
-  onDismiss,
-  onViewDetails,
-  isExpanded = false,
-  swipeOffset = 0,
-  swipeDirection = 'none',
-}: JobCardProps) {
-  const [expanded, setExpanded] = useState(isExpanded);
-
-  // Calculate rotation and opacity based on swipe
-  const rotation = (swipeOffset / 100) * 10;
-  const opacity = Math.max(0.3, 1 - Math.abs(swipeOffset) / 200);
-
-  // Determine card tint based on swipe direction
-  const bgTint =
-    swipeDirection === 'right'
-      ? 'bg-gradient-to-br from-green-50 to-emerald-50'
-      : swipeDirection === 'left'
-        ? 'bg-gradient-to-br from-red-50 to-rose-50'
-        : 'bg-white';
-
+export function JobCard({ job, isActive, onApply, onDismiss }: JobCardProps) {
   return (
-    <motion.div
-      className={`relative w-full h-full rounded-2xl shadow-lg overflow-hidden transition-all duration-200 ${bgTint}`}
-      style={{
-        rotate: rotation,
-        opacity,
-      }}
-      layout
+    <div
+      className={`
+        w-full h-full smart83-card flex flex-col justify-between
+        transition-shadow duration-200
+        ${isActive ? 'shadow-md' : 'shadow-sm'}
+      `}
     >
-      {/* Swipe Indicators */}
-      {swipeDirection === 'right' && (
-        <motion.div
-          className="absolute top-4 left-4 z-10"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-        >
-          <Badge className="bg-green-500 text-white text-sm font-semibold">
-            APPLY
-          </Badge>
-        </motion.div>
-      )}
-      {swipeDirection === 'left' && (
-        <motion.div
-          className="absolute top-4 right-4 z-10"
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-        >
-          <Badge className="bg-red-500 text-white text-sm font-semibold">
-            PASS
-          </Badge>
-        </motion.div>
-      )}
-
-      {/* Card Content */}
-      <div className="h-full flex flex-col p-6 sm:p-8">
-        {/* Header Section */}
-        <div className="flex-1 overflow-y-auto">
-          {/* Company Badge */}
-          <div className="mb-4">
-            <Badge variant="outline" className="text-xs font-medium">
-              {formType || 'Z83'}
-            </Badge>
+      {/* Header: Employer & Location */}
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1">
+            <h3 className="text-sm text-muted-foreground font-sans font-medium">
+              {job.employer}
+            </h3>
+            <h2 className="text-2xl font-serif font-bold text-foreground mt-1">
+              {job.title}
+            </h2>
           </div>
 
-          {/* Job Title */}
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 line-clamp-2">
-            {title}
-          </h2>
-
-          {/* Company Name */}
-          <p className="text-lg text-gray-600 mb-4 font-medium">{company}</p>
-
-          {/* Location & Salary */}
-          <div className="flex flex-col gap-3 mb-6">
-            {location && (
-              <div className="flex items-center gap-2 text-gray-700">
-                <MapPin size={18} className="text-blue-600 flex-shrink-0" />
-                <span className="text-sm sm:text-base">{location}</span>
-              </div>
-            )}
-            {salary && (
-              <div className="flex items-center gap-2 text-gray-700">
-                <DollarSign size={18} className="text-green-600 flex-shrink-0" />
-                <span className="text-sm sm:text-base font-semibold">{salary}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Description Preview */}
-          {description && (
-            <div className="mb-6">
-              <p className="text-gray-600 text-sm sm:text-base line-clamp-3">
-                {description}
-              </p>
-            </div>
-          )}
-
-          {/* Requirements Preview */}
-          {Array.isArray(requirements) && requirements.length > 0 && (
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-2">
-                <Briefcase size={16} className="text-gray-600" />
-                <p className="text-xs font-semibold text-gray-700 uppercase">
-                  Key Requirements
-                </p>
-              </div>
-              <ul className="space-y-1">
-                {(requirements as string[]).slice(0, 3).map((req: string, idx: number) => (
-                  <li key={idx} className="text-xs text-gray-600 flex items-start gap-2">
-                    <span className="text-blue-600 mt-1">•</span>
-                    <span className="line-clamp-1">{req}</span>
-                  </li>
-                ))}
-              </ul>
-              {(requirements as string[]).length > 3 && (
-                <p className="text-xs text-gray-500 mt-2">
-                  +{(requirements as string[]).length - 3} more requirements
-                </p>
-              )}
+          {/* Verification Badge */}
+          {job.isVerified && (
+            <div className="flex-shrink-0">
+              <Shield className="w-5 h-5 text-primary" />
             </div>
           )}
         </div>
 
-        {/* Expand Button */}
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="flex items-center justify-center gap-1 text-blue-600 hover:text-blue-700 text-xs font-semibold mb-4 transition-colors"
-        >
-          <span>{expanded ? 'Show Less' : 'View Details'}</span>
-          <motion.div animate={{ rotate: expanded ? 180 : 0 }}>
-            <ChevronUp size={16} />
-          </motion.div>
-        </button>
+        {/* Location */}
+        <p className="text-sm text-foreground font-sans">
+          📍 {job.location}
+        </p>
 
-        {/* Expanded Content */}
-        {expanded && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200"
-          >
-            {description && (
-              <div className="mb-4">
-                <p className="text-xs font-semibold text-gray-700 uppercase mb-2">
-                  Full Description
-                </p>
-                <p className="text-sm text-gray-600">{description}</p>
-              </div>
-            )}
-            {Array.isArray(requirements) && requirements.length > 0 && (
-              <div>
-                <p className="text-xs font-semibold text-gray-700 uppercase mb-2">
-                  All Requirements
-                </p>
-                <ul className="space-y-1">
-                  {(requirements as string[]).map((req: string, idx: number) => (
-                    <li key={idx} className="text-xs text-gray-600 flex items-start gap-2">
-                      <span className="text-blue-600 mt-0.5">•</span>
-                      <span>{req}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </motion.div>
+        {/* Salary */}
+        <p className="text-lg font-serif font-bold text-primary">
+          {job.salary}
+        </p>
+      </div>
+
+      {/* Divider */}
+      <div className="smart83-divider" />
+
+      {/* Description */}
+      <p className="text-sm text-foreground font-sans leading-relaxed line-clamp-3">
+        {job.description}
+      </p>
+
+      {/* Footer: Compliance Badges */}
+      <div className="flex flex-wrap gap-2 pt-4">
+        {job.isGovernment && (
+          <Badge variant="secondary" className="font-sans text-xs">
+            Government Role
+          </Badge>
         )}
 
-        {/* Action Buttons */}
-        <div className="flex gap-3 mt-auto">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onDismiss}
-            className="flex-1 border-red-200 text-red-600 hover:bg-red-50"
-          >
-            Pass
-          </Button>
-          <Button
-            size="sm"
-            onClick={onApply}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-          >
-            Apply
-          </Button>
-        </div>
+        {job.requiresZ83 && (
+          <Badge variant="outline" className="font-sans text-xs border-primary text-primary">
+            Z83 Required
+          </Badge>
+        )}
+
+        {job.isVerified && (
+          <Badge variant="default" className="font-sans text-xs bg-primary text-primary-foreground flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3" />
+            Verified
+          </Badge>
+        )}
       </div>
-    </motion.div>
+
+      {/* Action Buttons */}
+      <div className="flex gap-3 pt-4 mt-auto">
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1 font-sans text-sm"
+          onClick={() => onDismiss?.()}
+          title="Dismiss this job"
+        >
+          <ThumbsDown className="w-4 h-4" />
+        </Button>
+        <Button
+          size="sm"
+          className="flex-1 font-sans text-sm"
+          onClick={() => onApply?.()}
+          title="Apply for this job"
+        >
+          <ThumbsUp className="w-4 h-4" />
+        </Button>
+      </div>
+    </div>
   );
 }
