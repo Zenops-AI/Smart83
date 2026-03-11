@@ -271,6 +271,44 @@ export const appRouter = router({
       }),
   }),
 
+  // Bookmarks router
+  bookmarks: router({
+    create: protectedProcedure
+      .input(z.object({
+        jobId: z.string(),
+        jobTitle: z.string(),
+        employer: z.string().optional(),
+        location: z.string().optional(),
+        salary: z.string().optional(),
+        jobUrl: z.string().optional(),
+        notes: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return db.createBookmark({
+          userId: ctx.user.id,
+          jobId: input.jobId,
+          jobTitle: input.jobTitle,
+          employer: input.employer,
+          location: input.location,
+          salary: input.salary,
+          jobUrl: input.jobUrl,
+          notes: input.notes,
+        });
+      }),
+    delete: protectedProcedure
+      .input(z.object({ jobId: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        return db.deleteBookmark(ctx.user.id, input.jobId);
+      }),
+    list: protectedProcedure.query(({ ctx }) => db.getUserBookmarks(ctx.user.id)),
+    isBookmarked: protectedProcedure
+      .input(z.string())
+      .query(async ({ ctx, input }) => {
+        const bookmark = await db.getBookmark(ctx.user.id, input);
+        return !!bookmark;
+      }),
+  }),
+
   // Feature flags router
   featureFlags: router({
     isEnabled: protectedProcedure

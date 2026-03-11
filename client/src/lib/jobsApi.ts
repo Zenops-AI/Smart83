@@ -19,6 +19,8 @@ export interface Job {
   applicationDeadline?: string;
   postedAt?: string;
   scrapedAt?: string;
+  isRemote?: boolean;
+  employmentType?: string;
 }
 
 interface JobsResponse {

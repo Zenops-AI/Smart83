@@ -5,6 +5,10 @@ export interface JobFilters {
   locations: string[];
   salaryMin: number;
   salaryMax: number;
+  employmentType?: string[];
+  remote?: boolean;
+  government?: boolean;
+  searchQuery?: string;
 }
 
 /**
@@ -28,12 +32,20 @@ export function useJobFilters(jobs?: any[]) {
             locations: [],
             salaryMin: 0,
             salaryMax: 1000000,
+            employmentType: [],
+            remote: false,
+            government: false,
+            searchQuery: '',
           };
     } catch {
       return {
         locations: [],
         salaryMin: 0,
         salaryMax: 1000000,
+        employmentType: [],
+        remote: false,
+        government: false,
+        searchQuery: '',
       };
     }
   });
@@ -119,12 +131,50 @@ export function useJobFilters(jobs?: any[]) {
     }));
   };
 
+  // Update employment type filter
+  const toggleEmploymentType = (type: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      employmentType: (prev.employmentType || []).includes(type)
+        ? (prev.employmentType || []).filter((t) => t !== type)
+        : [...(prev.employmentType || []), type],
+    }));
+  };
+
+  // Update remote filter
+  const setRemote = (remote: boolean) => {
+    setFilters((prev) => ({
+      ...prev,
+      remote,
+    }));
+  };
+
+  // Update government filter
+  const setGovernment = (government: boolean) => {
+    setFilters((prev) => ({
+      ...prev,
+      government,
+    }));
+  };
+
+  // Update search query
+  const setSearchQuery = (query: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      searchQuery: query,
+    }));
+  };
+
   // Reset all filters
   const resetFilters = () => {
     setFilters({
       locations: [],
       salaryMin: minSalary,
       salaryMax: maxSalary,
+      employmentType: [],
+      remote: false,
+      government: false,
+      searchQuery: '',
     });
   };
 
@@ -132,7 +182,11 @@ export function useJobFilters(jobs?: any[]) {
   const hasActiveFilters =
     filters.locations.length > 0 ||
     filters.salaryMin > minSalary ||
-    filters.salaryMax < maxSalary;
+    filters.salaryMax < maxSalary ||
+    (filters.employmentType?.length ?? 0) > 0 ||
+    filters.remote ||
+    filters.government ||
+    (filters.searchQuery?.length ?? 0) > 0;
 
   return {
     filters,
@@ -142,8 +196,12 @@ export function useJobFilters(jobs?: any[]) {
     maxSalary,
     toggleLocation,
     setSalaryRange,
+    toggleEmploymentType,
+    setRemote,
+    setGovernment,
+    setSearchQuery,
     resetFilters,
     hasActiveFilters,
-    filterCount: filters.locations.length,
+    filterCount: filters.locations.length + (filters.employmentType?.length ?? 0),
   };
 }

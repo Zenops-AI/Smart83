@@ -1,6 +1,6 @@
 import { eq, and, desc, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, jobs, applications, documents, messages, conversations, analytics, syncQueue, featureFlags } from "../drizzle/schema";
+import { InsertUser, users, jobs, applications, documents, messages, conversations, analytics, syncQueue, featureFlags, bookmarks, type InsertBookmark } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -229,4 +229,36 @@ export async function isFeatureEnabled(name: string, userId?: number): Promise<b
   }
   
   return true;
+}
+
+
+// Bookmarks queries
+export async function createBookmark(data: InsertBookmark) {
+  const db = await getDb();
+  if (!db) return undefined;
+  await db.insert(bookmarks).values(data);
+  return data;
+}
+
+export async function deleteBookmark(userId: number, jobId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db.delete(bookmarks).where(
+    and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId))
+  );
+}
+
+export async function getUserBookmarks(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(bookmarks).where(eq(bookmarks.userId, userId)).orderBy(desc(bookmarks.createdAt));
+}
+
+export async function getBookmark(userId: number, jobId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(bookmarks).where(
+    and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId))
+  ).limit(1);
+  return result[0];
 }

@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE `bookmarks` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`jobId` varchar(255) NOT NULL,\n\t`jobTitle` varchar(255) NOT NULL,\n\t`employer` varchar(255),\n\t`location` varchar(255),\n\t`salary` varchar(100),\n\t`jobUrl` text,\n\t`notes` text,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\t`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,\n\tCONSTRAINT `bookmarks_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `bookmarks` ADD CONSTRAINT `bookmarks_userId_users_id_fk` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;\nCREATE INDEX `user_job_idx` ON `bookmarks` (`userId`,`jobId`);\nCREATE INDEX `user_created_idx` ON `bookmarks` (`userId`,`createdAt`);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4XG99MuSqNevfPZ.root --database GFbtLvdEi42ij9fXMNGgVE --execute CREATE TABLE `bookmarks` (\n\t`id` int AUTO_INCREMENT NOT NULL,\n\t`userId` int NOT NULL,\n\t`jobId` varchar(255) NOT NULL,\n\t`jobTitle` varchar(255) NOT NULL,\n\t`employer` varchar(255),\n\t`location` varchar(255),\n\t`salary` varchar(100),\n\t`jobUrl` text,\n\t`notes` text,\n\t`createdAt` timestamp NOT NULL DEFAULT (now()),\n\t`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,\n\tCONSTRAINT `bookmarks_id` PRIMARY KEY(`id`)\n);\nALTER TABLE `bookmarks` ADD CONSTRAINT `bookmarks_userId_users_id_fk` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;\nCREATE INDEX `user_job_idx` ON `bookmarks` (`userId`,`jobId`);\nCREATE INDEX `user_created_idx` ON `bookmarks` (`userId`,`createdAt`);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 5494
+}

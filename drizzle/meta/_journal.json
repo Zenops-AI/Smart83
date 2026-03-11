@@ -15,6 +15,13 @@
       "when": 1773160107362,
       "tag": "0001_black_dark_beast",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1773237516406,
+      "tag": "0002_tough_golden_guardian",
+      "breakpoints": true
     }
   ]
 }

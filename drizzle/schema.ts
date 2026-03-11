@@ -175,3 +175,24 @@ export const syncQueue = mysqlTable("syncQueue", {
 
 export type SyncQueueEntry = typeof syncQueue.$inferSelect;
 export type InsertSyncQueueEntry = typeof syncQueue.$inferInsert;
+
+// Bookmarks table - for saved jobs
+export const bookmarks = mysqlTable("bookmarks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  jobId: varchar("jobId", { length: 255 }).notNull(),
+  jobTitle: varchar("jobTitle", { length: 255 }).notNull(),
+  employer: varchar("employer", { length: 255 }),
+  location: varchar("location", { length: 255 }),
+  salary: varchar("salary", { length: 100 }),
+  jobUrl: text("jobUrl"),
+  notes: text("notes"), // User's personal notes about the job
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  userJobIdx: index("user_job_idx").on(table.userId, table.jobId),
+  userCreatedIdx: index("user_created_idx").on(table.userId, table.createdAt),
+}));
+
+export type Bookmark = typeof bookmarks.$inferSelect;
+export type InsertBookmark = typeof bookmarks.$inferInsert;

@@ -115,3 +115,29 @@
 - [ ] Implement pagination for large result sets
 - [ ] Add job search analytics tracking
 - [ ] Test with real South African job queries
+
+
+## Phase 17: Frontend Live Data Integration
+- [x] Update JobDiscovery to fetch live jobs from JSearch API
+- [x] Replace mock job data with real South African listings
+- [x] Add loading states and error handling
+- [x] Implement pagination for job results
+- [x] Add job refresh/reload functionality
+
+## Phase 18: Job Bookmarking Feature
+- [x] Create bookmarks table in database schema
+- [x] Add IndexedDB persistence layer for offline bookmarks
+- [x] Create bookmark tRPC endpoints (add, remove, list)
+- [x] Implement sync mechanism for bookmarked jobs
+- [ ] Add bookmark UI indicators in JobCard
+- [ ] Create saved jobs page/view
+
+## Phase 19: Real-Time Job Filtering UI
+- [ ] Build location filter dropdown (all SA provinces)
+- [ ] Implement salary range slider filter
+- [ ] Add employment type checkboxes (Full-time, Part-time, Contract, Temporary)
+- [ ] Create remote job toggle
+- [ ] Add government jobs filter
+- [ ] Implement filter reset button
+- [ ] Add active filter indicators
+- [ ] Optimize filter performance with debouncing
