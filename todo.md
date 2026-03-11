@@ -100,3 +100,18 @@
 - [x] Performance optimization
 - [x] Accessibility audit
 - [x] Cross-browser testing
+
+
+## Phase 16: Live Job Data Integration (JSearch API)
+- [x] Add JSearch API service for fetching South African jobs
+- [x] Create tRPC endpoints for job search and filtering
+- [x] Implement job caching layer for performance
+- [ ] Add background sync task for fresh job listings
+- [ ] Update frontend to display live jobs instead of mock data
+- [ ] Add location-based job filtering (all SA provinces)
+- [ ] Implement salary range filtering
+- [ ] Add employment type filtering (Full-time, Part-time, Contract)
+- [ ] Add remote job filtering
+- [ ] Implement pagination for large result sets
+- [ ] Add job search analytics tracking
+- [ ] Test with real South African job queries

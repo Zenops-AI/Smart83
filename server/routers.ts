@@ -7,6 +7,14 @@ import * as db from "./db";
 import { generateJobSuggestions, analyzeApplicationPatterns } from "./services/aiSuggestions";
 import { syncUserQueue } from "./services/offlineSync";
 import { generateZ83PDF, validateZ83FormData } from "./services/z83Generator";
+import {
+  fetchJobsFromJSearch,
+  fetchAllSouthAfricanJobs,
+  searchJobsByTitle,
+  searchJobsByLocation,
+  searchRemoteJobs,
+  searchGovernmentJobs,
+} from "./services/jobDataFetcher";
 
 export const appRouter = router({
   system: systemRouter,
@@ -21,14 +29,126 @@ export const appRouter = router({
     }),
   }),
 
-  // Jobs router
+  // Jobs router - Live JSearch API Integration
   jobs: router({
+    // Database jobs (legacy)
     list: publicProcedure
       .input(z.object({ limit: z.number().default(10), offset: z.number().default(0) }))
       .query(({ input }) => db.getJobs(input.limit, input.offset)),
     getById: publicProcedure
       .input(z.number())
       .query(({ input }) => db.getJobById(input)),
+
+    // Live JSearch API endpoints for South African jobs
+    searchAll: publicProcedure
+      .input(z.object({
+        page: z.number().int().positive().default(1),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const jobs = await fetchAllSouthAfricanJobs(input.page);
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error fetching all SA jobs:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchByTitle: publicProcedure
+      .input(z.object({
+        title: z.string().min(1),
+        location: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const jobs = await searchJobsByTitle(input.title, input.location);
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching jobs by title:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchByLocation: publicProcedure
+      .input(z.object({
+        location: z.string().min(1),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const jobs = await searchJobsByLocation(input.location);
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching jobs by location:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchRemote: publicProcedure
+      .query(async () => {
+        try {
+          const jobs = await searchRemoteJobs();
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching remote jobs:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchGovernment: publicProcedure
+      .query(async () => {
+        try {
+          const jobs = await searchGovernmentJobs();
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching government jobs:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
   }),
 
   // Applications router
