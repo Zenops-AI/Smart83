@@ -48,12 +48,18 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
   };
 
   // Handle drag end
-  const handleDragEnd = (info: any) => {
-    const swipeThreshold = 80;
-    const velocity = info.velocity.x;
+  const handleDragEnd = (event: any, info: any) => {
+    if (!info || !info.offset || !info.velocity) {
+      setDragX(0);
+      return;
+    }
 
-    if (Math.abs(info.offset.x) > swipeThreshold || Math.abs(velocity) > 500) {
-      handleSwipeComplete(info.offset.x > 0 ? 'right' : 'left');
+    const swipeThreshold = 80;
+    const velocity = info.velocity.x || 0;
+    const offsetX = info.offset.x || 0;
+
+    if (Math.abs(offsetX) > swipeThreshold || Math.abs(velocity) > 500) {
+      handleSwipeComplete(offsetX > 0 ? 'right' : 'left');
     } else {
       // Snap back if didn't meet threshold
       setDragX(0);
