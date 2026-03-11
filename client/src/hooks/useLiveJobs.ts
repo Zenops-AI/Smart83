@@ -24,7 +24,7 @@ export interface UseLiveJobsResult {
 }
 
 /**
- * Hook to fetch live jobs from JSearch API with filtering
+ * Hook to fetch live jobs from JSearch API via tRPC
  */
 export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -33,59 +33,73 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
-  // tRPC queries
+  // tRPC queries - all enabled to allow manual refetch
   const searchAllQuery = trpc.jobs.searchAll.useQuery(
     { page: currentPage },
-    { enabled: false }
+    { enabled: false, retry: 1 }
   );
 
   const searchByTitleQuery = trpc.jobs.searchByTitle.useQuery(
     { title: filters.searchQuery || '', location: filters.location },
-    { enabled: false }
+    { enabled: false, retry: 1 }
   );
 
   const searchByLocationQuery = trpc.jobs.searchByLocation.useQuery(
     { location: filters.location || '' },
-    { enabled: false }
+    { enabled: false, retry: 1 }
   );
 
   const searchRemoteQuery = trpc.jobs.searchRemote.useQuery(
     undefined,
-    { enabled: false }
+    { enabled: false, retry: 1 }
   );
 
   const searchGovernmentQuery = trpc.jobs.searchGovernment.useQuery(
     undefined,
-    { enabled: false }
+    { enabled: false, retry: 1 }
   );
 
   /**
    * Convert JSearch API response to Job type
    */
   const convertToJob = (jsearchJob: any): Job => {
-    const salary = jsearchJob.job_salary_period === 'MONTHLY'
-      ? `R ${jsearchJob.job_min_salary?.toLocaleString() || 'N/A'} - R ${jsearchJob.job_max_salary?.toLocaleString() || 'N/A'} p.m.`
-      : `R ${jsearchJob.job_min_salary?.toLocaleString() || 'N/A'} - R ${jsearchJob.job_max_salary?.toLocaleString() || 'N/A'} p.a.`;
+    // Handle salary formatting
+    let salary = 'Salary not specified';
+    if (jsearchJob.job_min_salary && jsearchJob.job_max_salary) {
+      const period = jsearchJob.job_salary_period === 'MONTHLY' ? 'p.m.' : 'p.a.';
+      salary = `R ${jsearchJob.job_min_salary.toLocaleString()} - R ${jsearchJob.job_max_salary.toLocaleString()} ${period}`;
+    }
+
+    // Determine if government job
+    const titleLower = (jsearchJob.job_title || '').toLowerCase();
+    const employerLower = (jsearchJob.employer_name || '').toLowerCase();
+    const descLower = (jsearchJob.job_description || '').toLowerCase();
+    
+    const isGovernment = titleLower.includes('government') ||
+                        employerLower.includes('government') ||
+                        employerLower.includes('department') ||
+                        employerLower.includes('ministry') ||
+                        descLower.includes('government');
+
+    const requiresZ83 = titleLower.includes('z83') ||
+                       descLower.includes('z83') ||
+                       isGovernment;
 
     return {
-      id: jsearchJob.job_id,
-      title: jsearchJob.job_title,
-      employer: jsearchJob.employer_name,
+      id: jsearchJob.job_id || `job-${Date.now()}-${Math.random()}`,
+      title: jsearchJob.job_title || 'Untitled Position',
+      employer: jsearchJob.employer_name || 'Unknown Employer',
       location: jsearchJob.job_city || jsearchJob.job_state || 'Remote',
-      salary: jsearchJob.job_min_salary ? salary : 'Salary not specified',
-      description: jsearchJob.job_description || '',
-      url: jsearchJob.job_apply_link,
+      salary,
+      description: jsearchJob.job_description || 'No description available',
+      url: jsearchJob.job_apply_link || '',
       source: jsearchJob.apply_options?.[0]?.publisher || 'jsearch',
-      isGovernment: jsearchJob.job_title.toLowerCase().includes('government') ||
-                   jsearchJob.employer_name.toLowerCase().includes('government') ||
-                   jsearchJob.employer_name.toLowerCase().includes('department'),
-      requiresZ83: jsearchJob.job_title.toLowerCase().includes('z83') ||
-                  jsearchJob.job_description?.toLowerCase().includes('z83') ||
-                  jsearchJob.employer_name.toLowerCase().includes('government'),
+      isGovernment,
+      requiresZ83,
       isVerified: true,
       qualifications: jsearchJob.job_required_skills || [],
       postedAt: jsearchJob.job_posted_at_datetime_utc,
-      isRemote: jsearchJob.job_is_remote,
+      isRemote: jsearchJob.job_is_remote || false,
       employmentType: jsearchJob.job_employment_type,
     };
   };
@@ -94,6 +108,8 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
    * Filter jobs based on criteria
    */
   const filterJobs = useCallback((rawJobs: any[]): Job[] => {
+    if (!Array.isArray(rawJobs)) return [];
+    
     let filtered = rawJobs.map(convertToJob);
 
     // Apply salary filter
@@ -169,8 +185,8 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to fetch jobs';
+      console.error('Error fetching jobs:', err);
       setError(message);
-      toast.error(`Error loading jobs: ${message}`);
       setJobs([]);
     } finally {
       setIsLoading(false);
