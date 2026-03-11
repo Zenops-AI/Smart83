@@ -110,7 +110,7 @@ export function ApplicationTracker({ applications }: ApplicationTrackerProps) {
                   {app.employer}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Submitted {app.submittedAt.toLocaleDateString()}
+                  Submitted {app.submittedAt ? new Date(app.submittedAt).toLocaleDateString() : 'N/A'}
                 </p>
               </div>
             </div>
