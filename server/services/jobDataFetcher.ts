@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios';
+import { getFallbackJobs } from './jobDataFallback';
 
 export interface JobSearchParams {
   query?: string;
@@ -137,9 +138,17 @@ export async function fetchJobsFromJSearch(
       return cached.data;
     }
 
-    throw new Error(
-      `Failed to fetch jobs from JSearch API: ${axiosError.message}`
-    );
+    // Fallback to local job data when API is unavailable
+    console.log('[JobDataFetcher] JSearch API unavailable, using fallback jobs');
+    const fallbackJobs = getFallbackJobs(params.location);
+    
+    // Cache the fallback data
+    jobCache.set(cacheKey, {
+      data: fallbackJobs,
+      timestamp: Date.now(),
+    });
+    
+    return fallbackJobs;
   }
 }
 

@@ -138,37 +138,10 @@ function Router() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
 
-  // Fetch jobs from API on mount and when filters change
+  // Jobs are now loaded in JobDiscovery component via tRPC
   useEffect(() => {
-    const loadJobs = async () => {
-      setIsLoadingJobs(true);
-      try {
-        let fetchedJobs = await fetchJobs({
-          isGovernment: undefined,
-          requiresZ83: undefined,
-          location: filters.locations && filters.locations.length > 0 
-            ? filters.locations[0] 
-            : undefined,
-        });
-        
-        if (fetchedJobs.length === 0) {
-          console.log('API returned no jobs, using mock data for development');
-          fetchedJobs = MOCK_JOBS;
-        }
-        
-        setJobs(fetchedJobs);
-      } catch (error) {
-        console.error('Failed to load jobs:', error);
-        console.log('Using mock data as fallback');
-        setJobs(MOCK_JOBS);
-        toast.info('Using demo jobs. Connect to scraper API for live data.');
-      } finally {
-        setIsLoadingJobs(false);
-      }
-    };
-
-    loadJobs();
-  }, [filters]);
+    setIsLoadingJobs(false);
+  }, []);
 
   // Handle job apply
   const handleApplyJob = async (job: Job) => {
