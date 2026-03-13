@@ -37,37 +37,72 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
   );
 
   /**
-   * Convert database job to Job type
+   * Convert JSearch API job to Job type
+   * Handles both JSearch API format and fallback job format
    */
   const convertToJob = useCallback((dbJob: any): Job => {
-    // Determine if government job based on employer name
-    const employerLower = (dbJob.company || '').toLowerCase();
-    const titleLower = (dbJob.title || '').toLowerCase();
+    // Safety check for null/undefined
+    if (!dbJob) {
+      return {
+        id: `job-${Date.now()}-${Math.random()}`,
+        title: 'Untitled Position',
+        employer: 'Unknown Employer',
+        location: 'South Africa',
+        salary: 'Salary not specified',
+        description: 'No description available',
+        url: '',
+        source: 'smart83-db',
+        isGovernment: false,
+        requiresZ83: false,
+        isVerified: true,
+        qualifications: [],
+        postedAt: undefined,
+        isRemote: false,
+        employmentType: undefined,
+      };
+    }
+    
+    // Handle JSearch API format
+    const employer = dbJob.employer_name || dbJob.company || 'Unknown Employer';
+    const title = dbJob.job_title || dbJob.title || 'Untitled Position';
+    const location = dbJob.job_city || dbJob.job_state || dbJob.location || 'South Africa';
+    const description = dbJob.job_description || dbJob.description || 'No description available';
+    
+    // Format salary
+    let salary = 'Salary not specified';
+    if (dbJob.job_min_salary && dbJob.job_max_salary) {
+      salary = `R ${dbJob.job_min_salary.toLocaleString()} - R ${dbJob.job_max_salary.toLocaleString()} p.a.`;
+    }
+    
+    // Determine if government job
+    const employerLower = employer.toLowerCase();
+    const titleLower = title.toLowerCase();
     
     const isGovernment = employerLower.includes('department') ||
                         employerLower.includes('government') ||
                         employerLower.includes('sars') ||
                         employerLower.includes('treasury') ||
-                        employerLower.includes('public service');
+                        employerLower.includes('public service') ||
+                        employerLower.includes('parliament');
 
     const requiresZ83 = isGovernment || titleLower.includes('government');
 
     return {
-      id: dbJob.id?.toString() || `job-${Date.now()}-${Math.random()}`,
-      title: dbJob.title || 'Untitled Position',
-      employer: dbJob.company || 'Unknown Employer',
-      location: dbJob.location || 'South Africa',
-      salary: dbJob.salary || 'Salary not specified',
-      description: dbJob.description || 'No description available',
-      url: dbJob.externalUrl || '',
-      source: 'smart83-db',
+      id: dbJob.job_id || dbJob.id?.toString() || `job-${Date.now()}-${Math.random()}`,
+      title,
+      employer,
+      location,
+      salary,
+      description,
+      url: dbJob.job_apply_link || dbJob.externalUrl || '',
+      source: dbJob.source || 'smart83-db',
       isGovernment,
       requiresZ83,
       isVerified: true,
-      qualifications: [],
-      postedAt: dbJob.createdAt,
-      isRemote: false,
-      employmentType: undefined,
+      qualifications: dbJob.job_required_skills || [],
+      postedAt: dbJob.job_posted_at_datetime_utc || dbJob.createdAt,
+      isRemote: dbJob.job_is_remote || false,
+      employmentType: dbJob.job_employment_type || undefined,
     };
   }, []);
 
@@ -77,7 +112,10 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
   const filteredJobs = useMemo(() => {
     if (!Array.isArray(jobsData?.data)) return [];
     
-    let filtered = jobsData.data.map(convertToJob);
+    // Filter out null/undefined jobs and convert
+    let filtered = jobsData.data
+      .filter((job: any) => job != null)
+      .map(convertToJob);
 
     // Apply location filter
     if (filters.location) {
@@ -105,6 +143,16 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
     // Apply government filter
     if (filters.government !== undefined) {
       filtered = filtered.filter(job => job.isGovernment === filters.government);
+    }
+
+    // Apply employment type filter
+    if (filters.employmentType) {
+      filtered = filtered.filter(job => job.employmentType === filters.employmentType);
+    }
+
+    // Apply remote filter
+    if (filters.remote !== undefined) {
+      filtered = filtered.filter(job => job.isRemote === filters.remote);
     }
 
     // Apply search query filter

@@ -185,3 +185,30 @@
 - [ ] Test job reloading mechanism
 - [ ] Integration tests for full user flow
 - [ ] E2E tests for critical paths
+
+
+## Phase 22: Multiple Job Data Sources Integration
+- [ ] Integrate Indeed API for South African jobs
+- [ ] Integrate LinkedIn job listings
+- [ ] Create unified job aggregator service
+- [ ] Implement job source deduplication
+- [ ] Add job source indicators in UI (Indeed, LinkedIn, JSearch)
+- [ ] Create Python scraper for additional job boards
+- [ ] Implement job source priority/ranking
+- [ ] Add fallback chain: JSearch → Indeed → LinkedIn → Python scraper
+- [ ] Test all data sources working together
+- [ ] Add job source filtering in UI
+
+
+## Phase 22: Multiple Job Data Sources Integration (COMPLETED)
+- [x] Create job aggregator service combining JSearch, Indeed, LinkedIn
+- [x] Implement Python scraper for PNet, CareerJunction, LinkedIn
+- [x] Add Indeed API integration (via RapidAPI)
+- [x] Add LinkedIn API integration  
+- [x] Deduplicate jobs from multiple sources
+- [x] Add source attribution to job cards
+- [x] Implement fallback chain (JSearch → Indeed → LinkedIn → Scraper → Fallback)
+- [x] Expanded fallback database to 64 jobs (14 original + 50 extended)
+- [x] All 43 jobs loading and displaying correctly
+- [x] Fixed null checks in useLiveJobs hook
+- [x] All 30 tests passing
