@@ -12,6 +12,7 @@ import {
   Settings,
   LogOut,
   CheckCircle2,
+  TrendingUp,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -22,8 +23,8 @@ import {
 } from '@/components/ui/tooltip';
 
 interface CollapsibleSidebarProps {
-  currentPage: 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support';
-  onNavigate: (page: 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support') => void;
+  currentPage: 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics';
+  onNavigate: (page: 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics') => void;
   profile?: any;
   pendingSyncCount?: number;
   syncStatus?: 'idle' | 'syncing' | 'error';
@@ -73,6 +74,12 @@ export function CollapsibleSidebar({
   ];
 
   const secondaryNavItems = [
+    {
+      id: 'analytics' as const,
+      label: 'Analytics',
+      icon: TrendingUp,
+      description: 'Job search insights',
+    },
     {
       id: 'saved',
       label: 'Saved Jobs',

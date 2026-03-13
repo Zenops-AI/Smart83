@@ -15,6 +15,7 @@ import {
   searchRemoteJobs,
   searchGovernmentJobs,
 } from "./services/jobDataFetcher";
+import { analyticsRouter } from "./routers/analytics";
 
 export const appRouter = router({
   system: systemRouter,
@@ -212,13 +213,8 @@ export const appRouter = router({
     listConversations: protectedProcedure.query(({ ctx }) => db.getUserConversations(ctx.user.id)),
   }),
 
-  // Analytics router
-  analytics: router({
-    getEvents: protectedProcedure
-      .input(z.object({ eventType: z.string().optional() }))
-      .query(({ ctx, input }) => db.getUserAnalytics(ctx.user.id, input.eventType)),
-    getPatterns: protectedProcedure.query(({ ctx }) => analyzeApplicationPatterns(ctx.user.id)),
-  }),
+  // Analytics router - Job interaction tracking
+  analytics: analyticsRouter,
 
   // AI Suggestions router
   suggestions: router({

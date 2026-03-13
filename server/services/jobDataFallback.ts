@@ -6,7 +6,7 @@
 
 import type { JobListing } from './jobDataFetcher';
 
-export const FALLBACK_SA_JOBS: JobListing[] = [
+export const FALLBACK_SA_JOBS = [
   // Government Jobs
   {
     job_id: 'gov_001',
@@ -426,7 +426,7 @@ export const FALLBACK_SA_JOBS: JobListing[] = [
   {"job_id": "sa_extended_049", "job_title": "Policy Advisor", "employer_name": "Parliament", "employer_logo": "https://logo.clearbit.com/parliament.com", "employer_website": "https://www.parliament.co.za", "job_description": "Join Parliament as a Policy Advisor. We are looking for talented professionals to join our team in Cape Town. Competitive salary and benefits package offered.", "job_city": "Cape Town", "job_state": "Western Cape", "job_country": "South Africa", "job_is_remote": false, "job_employment_type": "FULLTIME", "job_posted_at_datetime_utc": "2026-02-11T14:20:53.448886", "job_min_salary": 500000, "job_max_salary": 600000, "job_salary_currency": "ZAR", "job_salary_period": "YEAR", "job_apply_link": "https://www.parliament.co.za/careers", "job_apply_is_direct": true, "job_required_skills": ["SQL", "Project Management", "Data Analysis", "JavaScript", "Leadership", "Communication"], "job_highlights": {"Qualifications": ["Degree in relevant field", "6+ years experience"], "Responsibilities": ["Lead policy advisor initiatives", "Drive innovation", "Manage team"], "Benefits": ["Competitive salary", "Medical aid", "Pension fund", "Annual leave"]}},
   {"job_id": "sa_extended_050", "job_title": "Social Worker", "employer_name": "Department of Social Development", "employer_logo": "https://logo.clearbit.com/departmentofsocialdevelopment.com", "employer_website": "https://www.departmentofsocialdevelopment.co.za", "job_description": "Join Department of Social Development as a Social Worker. We are looking for talented professionals to join our team in Johannesburg. Competitive salary and benefits package offered.", "job_city": "Johannesburg", "job_state": "Gauteng", "job_country": "South Africa", "job_is_remote": false, "job_employment_type": "FULLTIME", "job_posted_at_datetime_utc": "2026-03-10T14:20:53.448893", "job_min_salary": 300000, "job_max_salary": 400000, "job_salary_currency": "ZAR", "job_salary_period": "YEAR", "job_apply_link": "https://www.departmentofsocialdevelopment.co.za/careers", "job_apply_is_direct": false, "job_required_skills": ["Project Management", "Excel", "Time Management"], "job_highlights": {"Qualifications": ["Degree in relevant field", "9+ years experience"], "Responsibilities": ["Lead social worker initiatives", "Drive innovation", "Manage team"], "Benefits": ["Competitive salary", "Medical aid", "Pension fund", "Annual leave"]}},
 
-];
+] as JobListing[];
 
 /**
  * Get fallback jobs (used when JSearch API is unavailable)
