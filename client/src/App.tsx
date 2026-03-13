@@ -16,7 +16,7 @@ import Settings from '@/pages/Settings';
 import SupportHelp from '@/pages/SupportHelp';
 import { AnalyticsDashboard } from '@/pages/AnalyticsDashboard';
 
-type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics';
+type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics' | 'saved-jobs';
 
 /**
  * Smart83 Enhanced - Main App Component
@@ -195,6 +195,30 @@ function Router() {
         <div className="flex-1 overflow-auto">
           <div className="max-w-6xl mx-auto p-6">
             <AnalyticsDashboard />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Render saved jobs page
+  if (currentPage === 'saved-jobs') {
+    return (
+      <div className="flex h-screen bg-background">
+        <CollapsibleSidebar
+          currentPage={currentPage}
+          onNavigate={setCurrentPage}
+          profile={profile}
+          pendingSyncCount={getPendingCount()}
+          syncStatus={syncStatus}
+        />
+
+        <div className="flex-1 overflow-auto">
+          <div className="max-w-6xl mx-auto p-6">
+            <h1 className="text-3xl font-serif font-bold text-foreground mb-6">
+              Saved Jobs
+            </h1>
+            <p className="text-muted-foreground">Your bookmarked job opportunities will appear here.</p>
           </div>
         </div>
       </div>

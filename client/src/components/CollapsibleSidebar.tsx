@@ -134,10 +134,12 @@ export function CollapsibleSidebar({
           <TooltipTrigger asChild>
             <button
               onClick={() => {
-                if ('id' in item && (item.id === 'discovery' || item.id === 'applications' || item.id === 'profile' || item.id === 'security' || item.id === 'settings' || item.id === 'help')) {
+                if ('id' in item && (item.id === 'discovery' || item.id === 'applications' || item.id === 'analytics' || item.id === 'saved' || item.id === 'profile' || item.id === 'security' || item.id === 'settings' || item.id === 'help')) {
                   const pageMap: Record<string, any> = {
                     discovery: 'discovery',
                     applications: 'applications',
+                    analytics: 'analytics',
+                    saved: 'saved-jobs',
                     profile: 'profile',
                     security: 'security',
                     settings: 'settings',
@@ -172,10 +174,12 @@ export function CollapsibleSidebar({
       <button
         key={item.id}
         onClick={() => {
-          if ('id' in item && (item.id === 'discovery' || item.id === 'applications' || item.id === 'profile' || item.id === 'security' || item.id === 'settings' || item.id === 'help')) {
+          if ('id' in item && (item.id === 'discovery' || item.id === 'applications' || item.id === 'analytics' || item.id === 'saved' || item.id === 'profile' || item.id === 'security' || item.id === 'settings' || item.id === 'help')) {
             const pageMap: Record<string, any> = {
               discovery: 'discovery',
               applications: 'applications',
+              analytics: 'analytics',
+              saved: 'saved-jobs',
               profile: 'profile',
               security: 'security',
               settings: 'settings',
