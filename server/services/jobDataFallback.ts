@@ -380,10 +380,12 @@ export const FALLBACK_SA_JOBS: JobListing[] = [
  * Get fallback jobs (used when JSearch API is unavailable)
  */
 export function getFallbackJobs(location?: string): JobListing[] {
-  if (!location) {
+  // If no location specified or location is 'South Africa', return all jobs
+  if (!location || location.toLowerCase() === 'south africa') {
     return FALLBACK_SA_JOBS;
   }
 
+  // Filter by specific city or province
   return FALLBACK_SA_JOBS.filter(job =>
     job.job_city?.toLowerCase().includes(location.toLowerCase()) ||
     job.job_state?.toLowerCase().includes(location.toLowerCase())

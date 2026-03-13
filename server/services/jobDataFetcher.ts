@@ -141,12 +141,14 @@ export async function fetchJobsFromJSearch(
     // Fallback to local job data when API is unavailable
     console.log('[JobDataFetcher] JSearch API unavailable, using fallback jobs');
     const fallbackJobs = getFallbackJobs(params.location);
+    console.log('[JobDataFetcher] Got', fallbackJobs.length, 'fallback jobs');
     
     // Cache the fallback data
     jobCache.set(cacheKey, {
       data: fallbackJobs,
       timestamp: Date.now(),
     });
+    console.log('[JobDataFetcher] Cached', fallbackJobs.length, 'fallback jobs');
     
     return fallbackJobs;
   }
@@ -158,12 +160,15 @@ export async function fetchJobsFromJSearch(
 export async function fetchAllSouthAfricanJobs(
   page: number = 1
 ): Promise<JobListing[]> {
-  return fetchJobsFromJSearch({
+  console.log('[fetchAllSouthAfricanJobs] Fetching jobs for page:', page);
+  const jobs = await fetchJobsFromJSearch({
     query: 'jobs',
     location: 'South Africa',
     country: 'ZA',
     page,
   });
+  console.log('[fetchAllSouthAfricanJobs] Returned', jobs.length, 'jobs');
+  return jobs;
 }
 
 /**

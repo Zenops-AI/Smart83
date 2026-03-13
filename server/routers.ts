@@ -46,7 +46,9 @@ export const appRouter = router({
       }))
       .query(async ({ input }) => {
         try {
+          console.log('[Jobs Router] Fetching all SA jobs, page:', input.page);
           const jobs = await fetchAllSouthAfricanJobs(input.page);
+          console.log('[Jobs Router] Fetched', jobs.length, 'jobs');
           return {
             success: true,
             data: jobs,

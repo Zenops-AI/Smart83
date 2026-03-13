@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
 import type { Job } from '@/lib/jobsApi';
@@ -27,9 +27,6 @@ export interface UseLiveJobsResult {
  * Hook to fetch live jobs from database via tRPC
  */
 export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
@@ -77,10 +74,10 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
   /**
    * Filter jobs based on criteria
    */
-  const filterJobs = useCallback((rawJobs: any[]): Job[] => {
-    if (!Array.isArray(rawJobs)) return [];
+  const filteredJobs = useMemo(() => {
+    if (!Array.isArray(jobsData?.data)) return [];
     
-    let filtered = rawJobs.map(convertToJob);
+    let filtered = jobsData.data.map(convertToJob);
 
     // Apply location filter
     if (filters.location) {
@@ -121,31 +118,13 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
     }
 
     return filtered;
-  }, [filters, convertToJob]);
-
-  /**
-   * Update jobs when data changes
-   */
-  useEffect(() => {
-    if (jobsData?.data) {
-      const filteredJobs = filterJobs(jobsData.data);
-      setJobs(filteredJobs);
-      setHasMore(filteredJobs.length > 0);
-      setError(null);
-    } else if (fetchError) {
-      setError(fetchError.message);
-      setJobs([]);
-    }
-    
-    setIsLoading(isFetching);
-  }, [jobsData, fetchError, isFetching, filterJobs]);
+  }, [jobsData?.data, filters, convertToJob]);
 
   /**
    * Refetch jobs
    */
   const refetch = useCallback(async () => {
     setCurrentPage(1);
-    setIsLoading(true);
   }, []);
 
   /**
@@ -156,9 +135,9 @@ export function useLiveJobs(filters: JobFilters = {}): UseLiveJobsResult {
   }, []);
 
   return {
-    jobs,
-    isLoading,
-    error,
+    jobs: filteredJobs,
+    isLoading: isFetching,
+    error: fetchError?.message || null,
     refetch,
     hasMore,
     loadMore,
