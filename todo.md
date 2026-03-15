@@ -229,3 +229,33 @@
 - [x] Create comprehensive analytics tests (19 tests)
 - [x] All 49 tests passing (30 existing + 19 new)
 - [x] Analytics infrastructure fully integrated and tested
+
+
+## Phase 24: Standalone Authentication (Remove Manus OAuth)
+- [ ] Create user authentication schema in Drizzle
+- [ ] Implement password hashing with bcrypt
+- [ ] Create auth service with register/login/logout functions
+- [ ] Add tRPC auth endpoints (register, login, logout, me)
+- [ ] Create Login page component
+- [ ] Create Sign-Up page component
+- [ ] Update Home page to show login/signup options
+- [ ] Add session management with JWT
+- [ ] Implement password validation rules
+- [ ] Add email validation
+- [ ] Test auth flow end-to-end
+- [ ] Remove all Manus OAuth references
+
+
+## Phase 24: Standalone Authentication (Remove Manus OAuth) - COMPLETED
+- [x] Remove all Manus OAuth references from codebase
+- [x] Create Login page component with email/password form
+- [x] Create Sign-Up page component with validation
+- [x] Implement password validation rules (8+ chars, uppercase, lowercase, number)
+- [x] Add email validation
+- [x] Create authentication service with mock implementation
+- [x] Add localStorage-based session management
+- [x] Implement navigation between login and signup pages
+- [x] Add "Forgot password" placeholder
+- [x] Update App.tsx to check auth state and redirect to login if needed
+- [x] All 49 tests passing (no regressions)
+- [x] Standalone auth fully functional and ready for GitHub

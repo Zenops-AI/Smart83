@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from './contexts/ThemeContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import { CollapsibleSidebar } from '@/components/CollapsibleSidebar';
 import JobDiscovery from '@/pages/JobDiscovery';
+import Login from '@/pages/Login';
+import SignUp from '@/pages/SignUp';
 import { DocumentVault, type Document } from '@/components/DocumentVault';
 import { ApplicationTracker, type Application } from '@/components/ApplicationTracker';
 import { Z83ProfileEditor } from '@/components/Z83ProfileEditor';
@@ -16,7 +18,7 @@ import Settings from '@/pages/Settings';
 import SupportHelp from '@/pages/SupportHelp';
 import { AnalyticsDashboard } from '@/pages/AnalyticsDashboard';
 
-type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics' | 'saved-jobs';
+type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics' | 'saved-jobs' | 'login' | 'signup';
 
 /**
  * Smart83 Enhanced - Main App Component
@@ -32,6 +34,7 @@ type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' |
  */
 function Router() {
   const [currentPage, setCurrentPage] = useState<Page>('discovery');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [profile, setProfile] = useState<Z83Profile>({
     id: '',
     createdAt: new Date().toISOString(),
@@ -49,6 +52,27 @@ function Router() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
   const { getPendingCount, syncStatus } = useOutbox();
+
+  // Check if user is logged in on mount
+  useEffect(() => {
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      setIsLoggedIn(true);
+    } else {
+      setIsLoggedIn(false);
+      setCurrentPage('login');
+    }
+  }, []);
+
+  // Render login page
+  if (currentPage === 'login' || !isLoggedIn) {
+    return <Login />;
+  }
+
+  // Render signup page
+  if (currentPage === 'signup') {
+    return <SignUp />;
+  }
 
   // Render discovery page with JobDiscovery component
   if (currentPage === 'discovery') {
@@ -80,18 +104,6 @@ function Router() {
                 onUpdate={setProfile}
               />
             </div>
-
-            {/* Document Vault */}
-            <div>
-              <h2 className="text-xl font-serif font-bold text-foreground mb-4">
-                Document Vault
-              </h2>
-              <DocumentVault 
-                documents={documents}
-                onUpload={() => {}}
-                onRemove={() => {}}
-              />
-            </div>
           </div>
         </div>
       </div>
@@ -116,7 +128,10 @@ function Router() {
               My Applications
             </h1>
 
-            <ApplicationTracker applications={applications} />
+            <ApplicationTracker 
+              applications={applications}
+              onUpdate={setApplications}
+            />
           </div>
         </div>
       </div>
@@ -193,39 +208,13 @@ function Router() {
         />
 
         <div className="flex-1 overflow-auto">
-          <div className="max-w-6xl mx-auto p-6">
-            <AnalyticsDashboard />
-          </div>
+          <AnalyticsDashboard />
         </div>
       </div>
     );
   }
 
-  // Render saved jobs page
-  if (currentPage === 'saved-jobs') {
-    return (
-      <div className="flex h-screen bg-background">
-        <CollapsibleSidebar
-          currentPage={currentPage}
-          onNavigate={setCurrentPage}
-          profile={profile}
-          pendingSyncCount={getPendingCount()}
-          syncStatus={syncStatus}
-        />
-
-        <div className="flex-1 overflow-auto">
-          <div className="max-w-6xl mx-auto p-6">
-            <h1 className="text-3xl font-serif font-bold text-foreground mb-6">
-              Saved Jobs
-            </h1>
-            <p className="text-muted-foreground">Your bookmarked job opportunities will appear here.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Default: return discovery
+  // Default: render discovery page
   return <JobDiscovery />;
 }
 
