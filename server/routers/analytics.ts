@@ -33,7 +33,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobView({
-        userId: ctx.user.openId,
+        userId: String(ctx.user.id),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -59,7 +59,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobSwipe({
-        userId: ctx.user.openId,
+        userId: String(ctx.user.id),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -84,7 +84,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobApplication({
-        userId: ctx.user.openId,
+        userId: String(ctx.user.id),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -107,7 +107,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobBookmark({
-        userId: ctx.user.openId,
+        userId: String(ctx.user.id),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -133,7 +133,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackSearch({
-        userId: ctx.user.openId,
+        userId: String(ctx.user.id),
         searchQuery: input.searchQuery,
         location: input.location,
         salaryMin: input.salaryMin,
@@ -149,7 +149,7 @@ export const analyticsRouter = router({
    * Get user analytics summary
    */
   getUserAnalytics: protectedProcedure.query(async ({ ctx }) => {
-    const analytics = await getUserAnalytics(ctx.user.openId);
+    const analytics = await getUserAnalytics(String(ctx.user.id));
     return analytics || {
       totalJobsViewed: 0,
       totalJobsSwiped: 0,
@@ -164,7 +164,7 @@ export const analyticsRouter = router({
    * Update user analytics summary
    */
   updateAnalytics: protectedProcedure.mutation(async ({ ctx }) => {
-    await updateUserAnalyticsSummary(ctx.user.openId);
+    await updateUserAnalyticsSummary(String(ctx.user.id));
     return { success: true };
   }),
 
@@ -191,6 +191,6 @@ export const analyticsRouter = router({
       })
     )
     .query(async ({ ctx, input }) => {
-      return await getUserRecentActivity(ctx.user.openId, input.limit);
+      return await getUserRecentActivity(String(ctx.user.id), input.limit);
     }),
 });

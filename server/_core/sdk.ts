@@ -277,8 +277,8 @@ class SDKServer {
         await db.upsertUser({
           openId: userInfo.openId,
           name: userInfo.name || null,
-          email: userInfo.email ?? null,
-          loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
+          email: userInfo.email || `oauth-${userInfo.openId}@smart83.local`,
+          loginMethod: userInfo.loginMethod ?? userInfo.platform ?? 'oauth',
           lastSignedIn: signedInAt,
         });
         user = await db.getUserByOpenId(userInfo.openId);
@@ -292,10 +292,13 @@ class SDKServer {
       throw ForbiddenError("User not found");
     }
 
-    await db.upsertUser({
-      openId: user.openId,
-      lastSignedIn: signedInAt,
-    });
+    if (user.email) {
+      await db.upsertUser({
+        email: user.email,
+        openId: user.openId || undefined,
+        lastSignedIn: signedInAt,
+      });
+    }
 
     return user;
   }
