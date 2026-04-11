@@ -31,6 +31,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
   try {
     const values: InsertUser = {
+      email: user.email || `oauth-${user.openId}@smart83.local`,
       openId: user.openId,
     };
     const updateSet: Record<string, unknown> = {};
@@ -39,6 +40,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
+      if (field === 'email') return; // email is already set above
       const value = user[field];
       if (value === undefined) return;
       const normalized = value ?? null;

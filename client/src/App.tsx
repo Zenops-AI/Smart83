@@ -130,7 +130,6 @@ function Router() {
 
             <ApplicationTracker 
               applications={applications}
-              onUpdate={setApplications}
             />
           </div>
         </div>

@@ -133,8 +133,8 @@ export const userAnalyticsSummary = mysqlTable(
     totalJobsSwiped: int('total_jobs_swiped').default(0),
     totalJobsApplied: int('total_jobs_applied').default(0),
     totalJobsBookmarked: int('total_jobs_bookmarked').default(0),
-    swipeAcceptanceRate: decimal('swipe_acceptance_rate', { precision: 5, scale: 2 }).default(0), // percentage
-    applicationSuccessRate: decimal('application_success_rate', { precision: 5, scale: 2 }).default(0), // percentage
+    swipeAcceptanceRate: decimal('swipe_acceptance_rate', { precision: 5, scale: 2 }).default('0.00'), // percentage
+    applicationSuccessRate: decimal('application_success_rate', { precision: 5, scale: 2 }).default('0.00'), // percentage
     mostViewedJobTitle: varchar('most_viewed_job_title', { length: 255 }),
     mostViewedEmployer: varchar('most_viewed_employer', { length: 255 }),
     preferredLocation: varchar('preferred_location', { length: 255 }),
@@ -161,9 +161,9 @@ export const jobPopularityMetrics = mysqlTable(
     swipeCount: int('swipe_count').default(0),
     applicationCount: int('application_count').default(0),
     bookmarkCount: int('bookmark_count').default(0),
-    swipeAcceptanceRate: decimal('swipe_acceptance_rate', { precision: 5, scale: 2 }).default(0),
-    applicationRate: decimal('application_rate', { precision: 5, scale: 2 }).default(0),
-    trendingScore: decimal('trending_score', { precision: 8, scale: 2 }).default(0),
+    swipeAcceptanceRate: decimal('swipe_acceptance_rate', { precision: 5, scale: 2 }).default('0.00'),
+    applicationRate: decimal('application_rate', { precision: 5, scale: 2 }).default('0.00'),
+    trendingScore: decimal('trending_score', { precision: 8, scale: 2 }).default('0.00'),
     updatedAt: timestamp('updated_at').defaultNow(),
   },
   (table) => ({

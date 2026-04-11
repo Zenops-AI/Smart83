@@ -13,7 +13,7 @@ import {
   userAnalyticsSummary,
   jobPopularityMetrics,
 } from '../../drizzle/analytics-schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, sql } from 'drizzle-orm';
 
 export interface JobViewEvent {
   userId: string;
@@ -245,10 +245,10 @@ export async function getUserAnalytics(userId: string): Promise<UserAnalytics | 
 
     const data = summary[0];
     return {
-      totalJobsViewed: data.totalJobsViewed,
-      totalJobsSwiped: data.totalJobsSwiped,
-      totalJobsApplied: data.totalJobsApplied,
-      totalJobsBookmarked: data.totalJobsBookmarked,
+      totalJobsViewed: data.totalJobsViewed ?? 0,
+      totalJobsSwiped: data.totalJobsSwiped ?? 0,
+      totalJobsApplied: data.totalJobsApplied ?? 0,
+      totalJobsBookmarked: data.totalJobsBookmarked ?? 0,
       swipeAcceptanceRate: Number(data.swipeAcceptanceRate),
       applicationSuccessRate: Number(data.applicationSuccessRate),
       mostViewedJobTitle: data.mostViewedJobTitle || undefined,
@@ -276,22 +276,22 @@ export async function updateUserAnalyticsSummary(userId: string): Promise<void> 
 
     // Get counts
     const views = await db
-      .select({ count: db.sql`COUNT(*)` })
+      .select({ count: sql`COUNT(*)` })
       .from(jobViewEvents)
       .where(eq(jobViewEvents.userId, userId));
 
     const swipes = await db
-      .select({ count: db.sql`COUNT(*)` })
+      .select({ count: sql`COUNT(*)` })
       .from(jobSwipeEvents)
       .where(eq(jobSwipeEvents.userId, userId));
 
     const applications = await db
-      .select({ count: db.sql`COUNT(*)` })
+      .select({ count: sql`COUNT(*)` })
       .from(jobApplicationEvents)
       .where(eq(jobApplicationEvents.userId, userId));
 
     const bookmarks = await db
-      .select({ count: db.sql`COUNT(*)` })
+      .select({ count: sql`COUNT(*)` })
       .from(jobBookmarkEvents)
       .where(and(eq(jobBookmarkEvents.userId, userId), eq(jobBookmarkEvents.isBookmarked, true)));
 
@@ -307,12 +307,12 @@ export async function updateUserAnalyticsSummary(userId: string): Promise<void> 
       .select({
         jobTitle: jobViewEvents.jobTitle,
         employer: jobViewEvents.employer,
-        count: db.sql`COUNT(*) as count`,
+        count: sql`COUNT(*) as count`,
       })
       .from(jobViewEvents)
       .where(eq(jobViewEvents.userId, userId))
       .groupBy(jobViewEvents.jobId)
-      .orderBy(desc(db.sql`count`))
+      .orderBy(desc(sql`count`))
       .limit(1);
 
     // Update or insert summary
@@ -398,7 +398,7 @@ export async function getUserRecentActivity(userId: string, limit: number = 20):
 
     const views = await db
       .select({
-        type: db.sql`'view'`,
+        type: sql`'view'`,
         jobId: jobViewEvents.jobId,
         jobTitle: jobViewEvents.jobTitle,
         employer: jobViewEvents.employer,
@@ -410,7 +410,7 @@ export async function getUserRecentActivity(userId: string, limit: number = 20):
 
     const swipes = await db
       .select({
-        type: db.sql`'swipe'`,
+        type: sql`'swipe'`,
         jobId: jobSwipeEvents.jobId,
         jobTitle: jobSwipeEvents.jobTitle,
         employer: jobSwipeEvents.employer,
@@ -422,7 +422,7 @@ export async function getUserRecentActivity(userId: string, limit: number = 20):
 
     const applications = await db
       .select({
-        type: db.sql`'application'`,
+        type: sql`'application'`,
         jobId: jobApplicationEvents.jobId,
         jobTitle: jobApplicationEvents.jobTitle,
         employer: jobApplicationEvents.employer,
@@ -434,8 +434,8 @@ export async function getUserRecentActivity(userId: string, limit: number = 20):
 
     // Combine and sort by timestamp
     const combined = [...views, ...swipes, ...applications].sort((a, b) => {
-      const timeA = new Date(a.timestamp).getTime();
-      const timeB = new Date(b.timestamp).getTime();
+      const timeA = new Date(a.timestamp ?? 0).getTime();
+      const timeB = new Date(b.timestamp ?? 0).getTime();
       return timeB - timeA;
     });
 
