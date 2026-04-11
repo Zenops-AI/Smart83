@@ -33,7 +33,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobView({
-        userId: String(ctx.user.id),
+        userId: String(ctx.user?.id || ''),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -59,7 +59,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobSwipe({
-        userId: String(ctx.user.id),
+        userId: String(ctx.user?.id || ''),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -84,7 +84,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobApplication({
-        userId: String(ctx.user.id),
+        userId: String(ctx.user?.id || ''),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -107,7 +107,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobBookmark({
-        userId: String(ctx.user.id),
+        userId: String(ctx.user?.id || ''),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -133,7 +133,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackSearch({
-        userId: String(ctx.user.id),
+        userId: String(ctx.user?.id || ''),
         searchQuery: input.searchQuery,
         location: input.location,
         salaryMin: input.salaryMin,
