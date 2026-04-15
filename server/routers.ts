@@ -16,9 +16,11 @@ import {
   searchGovernmentJobs,
 } from "./services/jobDataFetcher";
 import { analyticsRouter } from "./routers/analytics";
+import { adminRouter } from "./routers/admin";
 
 export const appRouter = router({
   system: systemRouter,
+  admin: adminRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
 

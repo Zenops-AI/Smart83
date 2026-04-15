@@ -17,8 +17,9 @@ import SecurityPrivacy from '@/pages/SecurityPrivacy';
 import Settings from '@/pages/Settings';
 import SupportHelp from '@/pages/SupportHelp';
 import { AnalyticsDashboard } from '@/pages/AnalyticsDashboard';
+import AdminDashboard from '@/pages/AdminDashboard';
 
-type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics' | 'saved-jobs' | 'login' | 'signup';
+type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics' | 'saved-jobs' | 'login' | 'signup' | 'admin';
 
 /**
  * Smart83 Enhanced - Main App Component
@@ -72,6 +73,11 @@ function Router() {
   // Render signup page
   if (currentPage === 'signup') {
     return <SignUp />;
+  }
+
+  // Render admin dashboard
+  if (currentPage === 'admin') {
+    return <AdminDashboard />;
   }
 
   // Render discovery page with JobDiscovery component
