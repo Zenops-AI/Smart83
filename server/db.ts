@@ -119,10 +119,10 @@ export async function createApplication(data: typeof applications.$inferInsert) 
   return result;
 }
 
-export async function updateApplicationStatus(applicationId: number, status: string) {
+export async function updateApplicationStatus(applicationId: number, status: 'draft' | 'submitted' | 'reviewed' | 'rejected' | 'accepted') {
   const db = await getDb();
   if (!db) return undefined;
-  return db.update(applications).set({ status: status as any }).where(eq(applications.id, applicationId));
+  return db.update(applications).set({ status }).where(eq(applications.id, applicationId));
 }
 
 // Document queries

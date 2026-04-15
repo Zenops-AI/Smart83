@@ -46,13 +46,26 @@ export function validatePassword(password: string): { valid: boolean; errors: st
 }
 
 /**
- * Register a new user
+ * Hash password using bcryptjs
+ */
+export async function hashPassword(password: string): Promise<string> {
+  return hash(password, SALT_ROUNDS);
+}
+
+/**
+ * Compare password with hash
+ */
+export async function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
+  return compare(password, passwordHash);
+}
+
+/**
+ * Register a new user with email and password
  */
 export async function registerUser(
   email: string,
   password: string,
-  firstName?: string,
-  lastName?: string
+  name?: string
 ) {
   // Validate email
   if (!validateEmail(email)) {
@@ -65,13 +78,38 @@ export async function registerUser(
     throw new Error(passwordValidation.errors.join('; '));
   }
 
-  // For now, return a mock response
-  // In production, this would use the database
-  return {
-    id: randomUUID(),
+  const db = await getDb();
+  if (!db) {
+    throw new Error('Database not available');
+  }
+
+  // Check if user already exists
+  const existing = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email.toLowerCase()))
+    .limit(1);
+
+  if (existing.length > 0) {
+    throw new Error('Email already registered');
+  }
+
+  // Hash password
+  const passwordHash = await hashPassword(password);
+
+  // Create user
+  const result = await db.insert(users).values({
     email: email.toLowerCase(),
-    firstName: firstName || '',
-    lastName: lastName || '',
+    passwordHash,
+    name: name || email.split('@')[0],
+    loginMethod: 'email',
+    role: 'user',
+    lastSignedIn: new Date(),
+  });
+
+  return {
+    success: true,
+    email: email.toLowerCase(),
   };
 }
 
@@ -79,105 +117,149 @@ export async function registerUser(
  * Login user with email and password
  */
 export async function loginUser(email: string, password: string) {
-  // For now, return a mock response
-  // In production, this would use the database
-  const sessionId = randomUUID();
-  const token = randomUUID();
-  const expiresAt = Date.now() + SESSION_DURATION_MS;
+  const db = await getDb();
+  if (!db) {
+    throw new Error('Database not available');
+  }
+
+  // Find user by email
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email.toLowerCase()))
+    .limit(1);
+
+  if (result.length === 0) {
+    throw new Error('Invalid email or password');
+  }
+
+  const user = result[0];
+
+  // Verify password
+  if (!user.passwordHash) {
+    throw new Error('User account not configured for email login');
+  }
+
+  const passwordValid = await verifyPassword(password, user.passwordHash);
+  if (!passwordValid) {
+    throw new Error('Invalid email or password');
+  }
+
+  // Update last signed in
+  await db
+    .update(users)
+    .set({ lastSignedIn: new Date() })
+    .where(eq(users.id, user.id));
 
   return {
     user: {
-      id: randomUUID(),
-      email: email.toLowerCase(),
-      firstName: 'User',
-      lastName: 'Name',
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
     },
-    session: {
-      id: sessionId,
-      token,
-      expiresAt,
-    },
+    success: true,
   };
-}
-
-/**
- * Verify session token
- */
-export async function verifySession(token: string) {
-  // For now, return a mock response
-  // In production, this would use the database
-  return {
-    user: {
-      id: randomUUID(),
-      email: 'user@example.com',
-      firstName: 'User',
-      lastName: 'Name',
-    },
-    session: {
-      id: randomUUID(),
-      token,
-      expiresAt: Date.now() + SESSION_DURATION_MS,
-    },
-  };
-}
-
-/**
- * Logout user by deleting session
- */
-export async function logoutUser(sessionId: string) {
-  // For now, just return success
-  // In production, this would delete from database
-  return { success: true };
 }
 
 /**
  * Get user by ID
  */
-export async function getUserById(userId: string) {
-  // For now, return a mock response
-  // In production, this would query the database
-  return {
-    id: userId,
-    email: 'user@example.com',
-    firstName: 'User',
-    lastName: 'Name',
-  };
+export async function getUserById(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    return null;
+  }
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  return result[0] || null;
 }
 
 /**
  * Update user profile
  */
 export async function updateUserProfile(
-  userId: string,
+  userId: number,
   updates: {
-    firstName?: string;
-    lastName?: string;
+    name?: string;
     phone?: string;
+    location?: string;
+    idNumber?: string;
   }
 ) {
-  // For now, return the updated profile
-  // In production, this would update the database
-  return {
-    id: userId,
-    email: 'user@example.com',
-    firstName: updates.firstName || 'User',
-    lastName: updates.lastName || 'Name',
-    phone: updates.phone,
+  const db = await getDb();
+  if (!db) {
+    throw new Error('Database not available');
+  }
+
+  const updateData: Record<string, any> = {
+    updatedAt: new Date(),
   };
+
+  if (updates.name !== undefined) updateData.name = updates.name;
+  if (updates.phone !== undefined) updateData.phone = updates.phone;
+  if (updates.location !== undefined) updateData.location = updates.location;
+  if (updates.idNumber !== undefined) updateData.idNumber = updates.idNumber;
+
+  await db.update(users).set(updateData).where(eq(users.id, userId));
+
+  return { success: true };
 }
 
 /**
  * Change user password
  */
-export async function changePassword(userId: string, oldPassword: string, newPassword: string) {
+export async function changePassword(
+  userId: number,
+  oldPassword: string,
+  newPassword: string
+) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('Database not available');
+  }
+
+  // Get user
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  if (result.length === 0) {
+    throw new Error('User not found');
+  }
+
+  const user = result[0];
+
+  // Verify old password
+  if (!user.passwordHash) {
+    throw new Error('User account not configured for email login');
+  }
+
+  const oldPasswordValid = await verifyPassword(oldPassword, user.passwordHash);
+  if (!oldPasswordValid) {
+    throw new Error('Current password is incorrect');
+  }
+
   // Validate new password
   const passwordValidation = validatePassword(newPassword);
   if (!passwordValidation.valid) {
     throw new Error(passwordValidation.errors.join('; '));
   }
 
-  // For now, just return success
-  // In production, this would verify old password and update database
+  // Hash and update password
+  const newPasswordHash = await hashPassword(newPassword);
+  await db
+    .update(users)
+    .set({ passwordHash: newPasswordHash, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+
   return { success: true };
 }
 
@@ -185,8 +267,25 @@ export async function changePassword(userId: string, oldPassword: string, newPas
  * Request password reset
  */
 export async function requestPasswordReset(email: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('Database not available');
+  }
+
+  // Find user by email
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email.toLowerCase()))
+    .limit(1);
+
+  if (result.length === 0) {
+    // Don't reveal if email exists
+    return { success: true };
+  }
+
+  // In production, generate reset token and send email
   // For now, just return success
-  // In production, this would create a reset token and send email
   return { success: true };
 }
 
@@ -200,7 +299,7 @@ export async function resetPassword(token: string, newPassword: string) {
     throw new Error(passwordValidation.errors.join('; '));
   }
 
+  // In production, verify token and update password
   // For now, just return success
-  // In production, this would verify token and update password
   return { success: true };
 }

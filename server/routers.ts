@@ -171,7 +171,7 @@ export const appRouter = router({
         return result;
       }),
     updateStatus: protectedProcedure
-      .input(z.object({ applicationId: z.number(), status: z.string() }))
+      .input(z.object({ applicationId: z.number(), status: z.enum(['draft', 'submitted', 'reviewed', 'rejected', 'accepted']) }))
       .mutation(({ input }) => db.updateApplicationStatus(input.applicationId, input.status)),
   }),
 
