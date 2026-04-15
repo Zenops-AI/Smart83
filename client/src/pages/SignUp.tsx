@@ -3,16 +3,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { trpc } from '@/lib/trpc';
 
 export default function SignUp() {
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    name: '',
     email: '',
     password: '',
     confirmPassword: '',
   });
   const [loading, setLoading] = useState(false);
+  const registerMutation = trpc.auth.register.useMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -23,7 +24,7 @@ export default function SignUp() {
   };
 
   const validateForm = (): boolean => {
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.password) {
+    if (!formData.name || !formData.email || !formData.password) {
       toast.error('Please fill in all fields');
       return false;
     }
@@ -63,7 +64,7 @@ export default function SignUp() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -71,15 +72,19 @@ export default function SignUp() {
     setLoading(true);
 
     try {
-      // Mock signup - in production, call tRPC endpoint
-      localStorage.setItem('auth_token', 'mock-token-' + Date.now());
-      localStorage.setItem('user_email', formData.email);
-      localStorage.setItem('user_name', `${formData.firstName} ${formData.lastName}`);
-      
+      // Call real backend register
+      await registerMutation.mutateAsync({
+        email: formData.email.toLowerCase(),
+        password: formData.password,
+        name: formData.name,
+      });
+
       toast.success('Account created successfully!');
+      // Reload page to update auth state
       window.location.href = '/';
     } catch (error) {
-      toast.error('Sign up failed. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Sign up failed. Please try again.';
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -94,33 +99,18 @@ export default function SignUp() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignUp} className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-2">
-                <label htmlFor="firstName" className="text-sm font-medium">
-                  First Name
-                </label>
-                <Input
-                  id="firstName"
-                  name="firstName"
-                  placeholder="John"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  disabled={loading}
-                />
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="lastName" className="text-sm font-medium">
-                  Last Name
-                </label>
-                <Input
-                  id="lastName"
-                  name="lastName"
-                  placeholder="Doe"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  disabled={loading}
-                />
-              </div>
+            <div className="space-y-2">
+              <label htmlFor="name" className="text-sm font-medium">
+                Full Name
+              </label>
+              <Input
+                id="name"
+                name="name"
+                placeholder="John Doe"
+                value={formData.name}
+                onChange={handleChange}
+                disabled={loading}
+              />
             </div>
 
             <div className="space-y-2">

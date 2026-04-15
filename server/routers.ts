@@ -21,6 +21,58 @@ export const appRouter = router({
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+
+    register: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(8),
+        name: z.string().min(1).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const { registerUser } = await import('./services/authService');
+          await registerUser(input.email, input.password, input.name);
+
+          // Auto-login after registration
+          const { loginUser } = await import('./services/authService');
+          const result = await loginUser(input.email, input.password);
+
+          // Set session cookie
+          const cookieOptions = getSessionCookieOptions(ctx.req);
+          ctx.res.cookie(COOKIE_NAME, JSON.stringify(result.user), cookieOptions);
+
+          return {
+            success: true,
+            user: result.user,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : 'Registration failed');
+        }
+      }),
+
+    login: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const { loginUser } = await import('./services/authService');
+          const result = await loginUser(input.email, input.password);
+
+          // Set session cookie
+          const cookieOptions = getSessionCookieOptions(ctx.req);
+          ctx.res.cookie(COOKIE_NAME, JSON.stringify(result.user), cookieOptions);
+
+          return {
+            success: true,
+            user: result.user,
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : 'Login failed');
+        }
+      }),
+
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

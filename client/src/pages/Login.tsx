@@ -3,36 +3,43 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { trpc } from '@/lib/trpc';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const loginMutation = trpc.auth.login.useMutation();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      // For now, just validate and redirect
       if (!email || !password) {
         toast.error('Please fill in all fields');
+        setLoading(false);
         return;
       }
 
       if (!email.includes('@')) {
         toast.error('Please enter a valid email');
+        setLoading(false);
         return;
       }
 
-      // Mock login - in production, call tRPC endpoint
-      localStorage.setItem('auth_token', 'mock-token-' + Date.now());
-      localStorage.setItem('user_email', email);
-      
+      // Call real backend login
+      await loginMutation.mutateAsync({
+        email: email.toLowerCase(),
+        password,
+      });
+
       toast.success('Logged in successfully!');
+      // Reload page to update auth state
       window.location.href = '/';
     } catch (error) {
-      toast.error('Login failed. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Login failed. Please try again.';
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -82,12 +89,12 @@ export default function Login() {
 
           <div className="mt-4 text-center text-sm">
             <span className="text-muted-foreground">Don't have an account? </span>
-          <button
-            onClick={() => window.location.href = '/?page=signup'}
-            className="text-primary hover:underline font-medium"
-          >
-            Sign up
-          </button>
+            <button
+              onClick={() => window.location.href = '/?page=signup'}
+              className="text-primary hover:underline font-medium"
+            >
+              Sign up
+            </button>
           </div>
 
           <div className="mt-4 pt-4 border-t border-border">
