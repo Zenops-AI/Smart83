@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { users } from '../../drizzle/schema';
 import { getDb } from '../db';
 import { eq } from 'drizzle-orm';
+import { LoginRequest, AuthResponse, RegisterRequest, User } from '@smart83/shared-types';
 
 const SALT_ROUNDS = 10;
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -49,11 +50,9 @@ export function validatePassword(password: string): { valid: boolean; errors: st
  * Register a new user
  */
 export async function registerUser(
-  email: string,
-  password: string,
-  firstName?: string,
-  lastName?: string
-) {
+  request: RegisterRequest
+): Promise<AuthResponse> {
+  const { email, password, name } = request;
   // Validate email
   if (!validateEmail(email)) {
     throw new Error('Invalid email format');
@@ -67,36 +66,40 @@ export async function registerUser(
 
   // For now, return a mock response
   // In production, this would use the database
-  return {
+  const user: User = {
     id: randomUUID(),
     email: email.toLowerCase(),
-    firstName: firstName || '',
-    lastName: lastName || '',
+    name: name || '',
+    role: 'user',
+    createdAt: new Date().toISOString(),
+  };
+
+  return {
+    user,
+    token: randomUUID(),
+    refreshToken: randomUUID(),
   };
 }
 
 /**
  * Login user with email and password
  */
-export async function loginUser(email: string, password: string) {
+export async function loginUser(request: LoginRequest): Promise<AuthResponse> {
+  const { email, password } = request;
   // For now, return a mock response
   // In production, this would use the database
-  const sessionId = randomUUID();
-  const token = randomUUID();
-  const expiresAt = Date.now() + SESSION_DURATION_MS;
+  const user: User = {
+    id: randomUUID(),
+    email: email.toLowerCase(),
+    name: 'Test User',
+    role: 'user',
+    createdAt: new Date().toISOString(),
+  };
 
   return {
-    user: {
-      id: randomUUID(),
-      email: email.toLowerCase(),
-      firstName: 'User',
-      lastName: 'Name',
-    },
-    session: {
-      id: sessionId,
-      token,
-      expiresAt,
-    },
+    user,
+    token: randomUUID(),
+    refreshToken: randomUUID(),
   };
 }
 
