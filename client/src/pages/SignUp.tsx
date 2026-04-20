@@ -1,23 +1,29 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { toast } from 'sonner';
-import { trpc } from '@/lib/trpc';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 export default function SignUp() {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
   });
   const [loading, setLoading] = useState(false);
   const registerMutation = trpc.auth.register.useMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [name]: value,
     }));
@@ -25,37 +31,37 @@ export default function SignUp() {
 
   const validateForm = (): boolean => {
     if (!formData.name || !formData.email || !formData.password) {
-      toast.error('Please fill in all fields');
+      toast.error("Please fill in all fields");
       return false;
     }
 
-    if (!formData.email.includes('@')) {
-      toast.error('Please enter a valid email');
+    if (!formData.email.includes("@")) {
+      toast.error("Please enter a valid email");
       return false;
     }
 
     if (formData.password.length < 8) {
-      toast.error('Password must be at least 8 characters');
+      toast.error("Password must be at least 8 characters");
       return false;
     }
 
     if (!/[A-Z]/.test(formData.password)) {
-      toast.error('Password must contain at least one uppercase letter');
+      toast.error("Password must contain at least one uppercase letter");
       return false;
     }
 
     if (!/[a-z]/.test(formData.password)) {
-      toast.error('Password must contain at least one lowercase letter');
+      toast.error("Password must contain at least one lowercase letter");
       return false;
     }
 
     if (!/[0-9]/.test(formData.password)) {
-      toast.error('Password must contain at least one number');
+      toast.error("Password must contain at least one number");
       return false;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      toast.error('Passwords do not match');
+      toast.error("Passwords do not match");
       return false;
     }
 
@@ -79,11 +85,14 @@ export default function SignUp() {
         name: formData.name,
       });
 
-      toast.success('Account created successfully!');
+      toast.success("Account created successfully!");
       // Reload page to update auth state
-      window.location.href = '/';
+      window.location.href = "/";
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Sign up failed. Please try again.';
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Sign up failed. Please try again.";
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -95,7 +104,9 @@ export default function SignUp() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-2">
           <CardTitle className="text-2xl">Create Account</CardTitle>
-          <CardDescription>Join Smart83 to discover opportunities</CardDescription>
+          <CardDescription>
+            Join Smart83 to discover opportunities
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignUp} className="space-y-4">
@@ -142,7 +153,8 @@ export default function SignUp() {
                 disabled={loading}
               />
               <p className="text-xs text-muted-foreground">
-                At least 8 characters, including uppercase, lowercase, and numbers
+                At least 8 characters, including uppercase, lowercase, and
+                numbers
               </p>
             </div>
 
@@ -162,14 +174,16 @@ export default function SignUp() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Creating account...' : 'Create Account'}
+              {loading ? "Creating account..." : "Create Account"}
             </Button>
           </form>
 
           <div className="mt-4 text-center text-sm">
-            <span className="text-muted-foreground">Already have an account? </span>
+            <span className="text-muted-foreground">
+              Already have an account?{" "}
+            </span>
             <button
-              onClick={() => window.location.href = '/?page=login'}
+              onClick={() => (window.location.href = "/?page=login")}
               className="text-primary hover:underline font-medium"
             >
               Sign in

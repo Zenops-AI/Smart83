@@ -1,13 +1,19 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { toast } from 'sonner';
-import { trpc } from '@/lib/trpc';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const loginMutation = trpc.auth.login.useMutation();
 
@@ -17,13 +23,13 @@ export default function Login() {
 
     try {
       if (!email || !password) {
-        toast.error('Please fill in all fields');
+        toast.error("Please fill in all fields");
         setLoading(false);
         return;
       }
 
-      if (!email.includes('@')) {
-        toast.error('Please enter a valid email');
+      if (!email.includes("@")) {
+        toast.error("Please enter a valid email");
         setLoading(false);
         return;
       }
@@ -34,11 +40,14 @@ export default function Login() {
         password,
       });
 
-      toast.success('Logged in successfully!');
+      toast.success("Logged in successfully!");
       // Reload page to update auth state
-      window.location.href = '/';
+      window.location.href = "/";
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Login failed. Please try again.';
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Login failed. Please try again.";
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -63,7 +72,7 @@ export default function Login() {
                 type="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 disabled={loading}
               />
             </div>
@@ -77,20 +86,22 @@ export default function Login() {
                 type="password"
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 disabled={loading}
               />
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
 
           <div className="mt-4 text-center text-sm">
-            <span className="text-muted-foreground">Don't have an account? </span>
+            <span className="text-muted-foreground">
+              Don't have an account?{" "}
+            </span>
             <button
-              onClick={() => window.location.href = '/?page=signup'}
+              onClick={() => (window.location.href = "/?page=signup")}
               className="text-primary hover:underline font-medium"
             >
               Sign up
@@ -99,7 +110,7 @@ export default function Login() {
 
           <div className="mt-4 pt-4 border-t border-border">
             <button
-              onClick={() => toast.info('Password reset feature coming soon')}
+              onClick={() => toast.info("Password reset feature coming soon")}
               className="w-full text-sm text-muted-foreground hover:text-foreground"
             >
               Forgot password?

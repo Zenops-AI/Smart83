@@ -1,6 +1,6 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { useRef, useState, useEffect } from 'react';
-import { JobCard } from './JobCard';
+import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { JobCard } from "./JobCard";
 
 interface SwipeDeckProps {
   jobs: any[];
@@ -11,7 +11,7 @@ interface SwipeDeckProps {
 
 /**
  * Smart83 Swipe Deck Component - Carousel Style
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Smooth carousel swiping with Framer Motion
  * - Real-time gesture feedback (APPLY/PASS labels)
@@ -28,12 +28,12 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
   const remainingJobs = jobs.length - currentIndex - 1;
 
   // Handle swipe completion
-  const handleSwipeComplete = (direction: 'left' | 'right') => {
+  const handleSwipeComplete = (direction: "left" | "right") => {
     if (isAnimating || !currentJob) return;
 
     setIsAnimating(true);
 
-    if (direction === 'right') {
+    if (direction === "right") {
       onApply(currentJob);
     } else {
       onDismiss(currentJob);
@@ -41,7 +41,7 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
 
     // Move to next card
     setTimeout(() => {
-      setCurrentIndex((prev) => prev + 1);
+      setCurrentIndex(prev => prev + 1);
       setDragX(0);
       setIsAnimating(false);
     }, 300);
@@ -59,7 +59,7 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
     const offsetX = info.offset.x || 0;
 
     if (Math.abs(offsetX) > swipeThreshold || Math.abs(velocity) > 500) {
-      handleSwipeComplete(offsetX > 0 ? 'right' : 'left');
+      handleSwipeComplete(offsetX > 0 ? "right" : "left");
     } else {
       // Snap back if didn't meet threshold
       setDragX(0);
@@ -105,7 +105,7 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
             animate={{ opacity: 1, x: dragX, rotate: rotation }}
             exit={{ opacity: 0, x: dragX > 0 ? 400 : -400 }}
             transition={{
-              type: 'spring',
+              type: "spring",
               stiffness: 300,
               damping: 30,
               mass: 1,
@@ -114,11 +114,7 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
             {/* Gesture Feedback Overlay */}
             <div
               className={`absolute inset-0 flex items-center justify-center pointer-events-none rounded-lg transition-all duration-100 ${
-                dragX > 0
-                  ? 'bg-emerald-500/5'
-                  : dragX < 0
-                    ? 'bg-red-500/5'
-                    : ''
+                dragX > 0 ? "bg-emerald-500/5" : dragX < 0 ? "bg-red-500/5" : ""
               }`}
               style={{
                 opacity: Math.min(Math.abs(dragX) / 150, 0.4),
@@ -140,8 +136,8 @@ export function SwipeDeck({ jobs, onApply, onDismiss }: SwipeDeckProps) {
             <JobCard
               job={currentJob}
               isActive={true}
-              onApply={() => handleSwipeComplete('right')}
-              onDismiss={() => handleSwipeComplete('left')}
+              onApply={() => handleSwipeComplete("right")}
+              onDismiss={() => handleSwipeComplete("left")}
             />
           </motion.div>
         </AnimatePresence>

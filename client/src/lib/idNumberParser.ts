@@ -1,6 +1,6 @@
 /**
  * South African ID Number Parser
- * 
+ *
  * Format: YYMMDDGGGGGCC
  * - YYMMDD: Date of birth
  * - GGGGG: Gender and sequence (0000-4999 = Female, 5000-9999 = Male)
@@ -12,7 +12,7 @@ export interface ParsedIDNumber {
   isValid: boolean;
   errors: string[];
   dateOfBirth?: string; // YYYY-MM-DD
-  gender?: 'Male' | 'Female';
+  gender?: "Male" | "Female";
   isSACitizen?: boolean;
   isPermanentResident?: boolean;
   age?: number;
@@ -23,7 +23,7 @@ export interface ParsedIDNumber {
  */
 export function validateIDNumber(idNumber: string): boolean {
   // Remove spaces and hyphens
-  const cleaned = idNumber.replace(/[\s-]/g, '');
+  const cleaned = idNumber.replace(/[\s-]/g, "");
 
   // Must be exactly 13 digits
   if (!/^\d{13}$/.test(cleaned)) {
@@ -65,17 +65,17 @@ function validateLuhnChecksum(idNumber: string): boolean {
  */
 export function parseIDNumber(idNumber: string): ParsedIDNumber {
   const errors: string[] = [];
-  const cleaned = idNumber.replace(/[\s-]/g, '');
+  const cleaned = idNumber.replace(/[\s-]/g, "");
 
   // Validate format
   if (!/^\d{13}$/.test(cleaned)) {
-    errors.push('ID number must be exactly 13 digits');
+    errors.push("ID number must be exactly 13 digits");
     return { isValid: false, errors };
   }
 
   // Validate checksum
   if (!validateLuhnChecksum(cleaned)) {
-    errors.push('Invalid ID number checksum');
+    errors.push("Invalid ID number checksum");
     return { isValid: false, errors };
   }
 
@@ -89,10 +89,10 @@ export function parseIDNumber(idNumber: string): ParsedIDNumber {
 
   // Validate date components
   if (mm < 1 || mm > 12) {
-    errors.push('Invalid month in ID number');
+    errors.push("Invalid month in ID number");
   }
   if (dd < 1 || dd > 31) {
-    errors.push('Invalid day in ID number');
+    errors.push("Invalid day in ID number");
   }
 
   if (errors.length > 0) {
@@ -104,12 +104,12 @@ export function parseIDNumber(idNumber: string): ParsedIDNumber {
   const fullYear = century + yy;
 
   // Format date
-  const monthStr = String(mm).padStart(2, '0');
-  const dayStr = String(dd).padStart(2, '0');
+  const monthStr = String(mm).padStart(2, "0");
+  const dayStr = String(dd).padStart(2, "0");
   const dateOfBirth = `${fullYear}-${monthStr}-${dayStr}`;
 
   // Determine gender (0000-4999 = Female, 5000-9999 = Male)
-  const gender = genderSequence < 5000 ? 'Female' : 'Male';
+  const gender = genderSequence < 5000 ? "Female" : "Male";
 
   // Determine citizenship
   const isSACitizen = citizenship === 0;
@@ -126,7 +126,7 @@ export function parseIDNumber(idNumber: string): ParsedIDNumber {
 
   // Validate age (must be at least 18)
   if (age < 18) {
-    errors.push('Applicant must be at least 18 years old');
+    errors.push("Applicant must be at least 18 years old");
   }
 
   return {
@@ -144,7 +144,7 @@ export function parseIDNumber(idNumber: string): ParsedIDNumber {
  * Mask ID number for display (show only first 6 and last 3 digits)
  */
 export function maskIDNumber(idNumber: string): string {
-  const cleaned = idNumber.replace(/[\s-]/g, '');
+  const cleaned = idNumber.replace(/[\s-]/g, "");
   if (cleaned.length !== 13) return idNumber;
   return `${cleaned.substring(0, 6)} **** ${cleaned.substring(10)}`;
 }
@@ -153,7 +153,7 @@ export function maskIDNumber(idNumber: string): string {
  * Format ID number with spaces for readability
  */
 export function formatIDNumber(idNumber: string): string {
-  const cleaned = idNumber.replace(/[\s-]/g, '');
+  const cleaned = idNumber.replace(/[\s-]/g, "");
   if (cleaned.length !== 13) return idNumber;
   return `${cleaned.substring(0, 6)} ${cleaned.substring(6, 11)} ${cleaned.substring(11)}`;
 }

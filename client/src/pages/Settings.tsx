@@ -1,20 +1,26 @@
-import { Settings as SettingsIcon, Globe, Volume2, Eye, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
+import {
+  Settings as SettingsIcon,
+  Globe,
+  Volume2,
+  Eye,
+  Zap,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { useState } from 'react';
-import { toast } from 'sonner';
+} from "@/components/ui/select";
+import { useState } from "react";
+import { toast } from "sonner";
 
 /**
  * General Settings Page
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Clear preference organization
  * - Accessibility-first approach
@@ -22,16 +28,18 @@ import { toast } from 'sonner';
  * - Performance and notification controls
  */
 export default function Settings() {
-  const [language, setLanguage] = useState('en');
-  const [fontSize, setFontSize] = useState('medium');
+  const [language, setLanguage] = useState("en");
+  const [fontSize, setFontSize] = useState("medium");
   const [notifications, setNotifications] = useState(true);
-  const [emailDigest, setEmailDigest] = useState('weekly');
+  const [emailDigest, setEmailDigest] = useState("weekly");
   const [darkMode, setDarkMode] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const handleLanguageChange = (value: string) => {
     setLanguage(value);
-    toast.success(`Language changed to ${value === 'en' ? 'English' : 'Afrikaans'}`);
+    toast.success(
+      `Language changed to ${value === "en" ? "English" : "Afrikaans"}`
+    );
   };
 
   const handleFontSizeChange = (value: string) => {
@@ -42,28 +50,18 @@ export default function Settings() {
   const handleNotificationsToggle = () => {
     setNotifications(!notifications);
     toast.success(
-      notifications
-        ? 'Notifications disabled'
-        : 'Notifications enabled'
+      notifications ? "Notifications disabled" : "Notifications enabled"
     );
   };
 
   const handleDarkModeToggle = () => {
     setDarkMode(!darkMode);
-    toast.success(
-      darkMode
-        ? 'Dark mode disabled'
-        : 'Dark mode enabled'
-    );
+    toast.success(darkMode ? "Dark mode disabled" : "Dark mode enabled");
   };
 
   const handleReducedMotionToggle = () => {
     setReducedMotion(!reducedMotion);
-    toast.success(
-      reducedMotion
-        ? 'Animations enabled'
-        : 'Animations reduced'
-    );
+    toast.success(reducedMotion ? "Animations enabled" : "Animations reduced");
   };
 
   return (
@@ -171,7 +169,9 @@ export default function Settings() {
               {/* Dark Mode */}
               <div className="flex items-center justify-between py-4 border-b border-border">
                 <div className="flex-1">
-                  <p className="font-sans font-medium text-foreground">Dark Mode</p>
+                  <p className="font-sans font-medium text-foreground">
+                    Dark Mode
+                  </p>
                   <p className="text-sm text-muted-foreground">
                     Easier on the eyes in low-light environments
                   </p>
@@ -256,7 +256,8 @@ export default function Settings() {
                     Application Updates
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Notifications when employers view or respond to your applications
+                    Notifications when employers view or respond to your
+                    applications
                   </p>
                 </div>
                 <Switch defaultChecked={true} />
@@ -332,12 +333,20 @@ export default function Settings() {
 
             <Card className="p-6 space-y-3">
               <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-muted-foreground">App Version</span>
-                <span className="text-sm font-sans font-medium text-foreground">1.0.0</span>
+                <span className="text-sm text-muted-foreground">
+                  App Version
+                </span>
+                <span className="text-sm font-sans font-medium text-foreground">
+                  1.0.0
+                </span>
               </div>
               <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-muted-foreground">Build Number</span>
-                <span className="text-sm font-sans font-medium text-foreground">2026.01.20</span>
+                <span className="text-sm text-muted-foreground">
+                  Build Number
+                </span>
+                <span className="text-sm font-sans font-medium text-foreground">
+                  2026.01.20
+                </span>
               </div>
               <div className="flex items-center justify-between py-2 border-t border-border pt-3">
                 <Button variant="link" size="sm" className="p-0">

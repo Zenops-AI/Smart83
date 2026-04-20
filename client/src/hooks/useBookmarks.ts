@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from 'react';
-import { trpc } from '@/lib/trpc';
+import { useEffect, useState, useCallback } from "react";
+import { trpc } from "@/lib/trpc";
 import {
   addBookmark as dbAddBookmark,
   removeBookmark as dbRemoveBookmark,
@@ -9,9 +9,9 @@ import {
   updateBookmarkNotes,
   getBookmarksByStatus,
   initBookmarksDB,
-} from '@/lib/bookmarksDB';
-import type { BookmarkedJob } from '@/lib/bookmarksDB';
-import { toast } from 'sonner';
+} from "@/lib/bookmarksDB";
+import type { BookmarkedJob } from "@/lib/bookmarksDB";
+import { toast } from "sonner";
 
 export interface UseBookmarksResult {
   bookmarks: BookmarkedJob[];
@@ -35,7 +35,9 @@ export function useBookmarks(): UseBookmarksResult {
   // tRPC mutations for backend sync
   const createBookmarkMutation = trpc.bookmarks.create.useMutation();
   const deleteBookmarkMutation = trpc.bookmarks.delete.useMutation();
-  const listBookmarksQuery = trpc.bookmarks.list.useQuery(undefined, { enabled: false });
+  const listBookmarksQuery = trpc.bookmarks.list.useQuery(undefined, {
+    enabled: false,
+  });
 
   /**
    * Initialize IndexedDB and load bookmarks
@@ -48,8 +50,7 @@ export function useBookmarks(): UseBookmarksResult {
         setBookmarks(stored);
         setBookmarkCount(stored.length);
       } catch (error) {
-        console.error('Failed to initialize bookmarks:', error);
-        toast.error('Failed to load bookmarks');
+        toast.error("Failed to load bookmarks");
       } finally {
         setIsLoading(false);
       }
@@ -75,8 +76,8 @@ export function useBookmarks(): UseBookmarksResult {
           createdAt: Date.now(),
         });
 
-        setBookmarks((prev) => [...prev, bookmark]);
-        setBookmarkCount((prev) => prev + 1);
+        setBookmarks(prev => [...prev, bookmark]);
+        setBookmarkCount(prev => prev + 1);
 
         // Sync to backend
         try {
@@ -91,21 +92,19 @@ export function useBookmarks(): UseBookmarksResult {
           });
 
           // Update sync status
-          await updateBookmarkSyncStatus(bookmark.id, 'synced');
-          setBookmarks((prev) =>
-            prev.map((b) =>
-              b.id === bookmark.id ? { ...b, syncStatus: 'synced' } : b
+          await updateBookmarkSyncStatus(bookmark.id, "synced");
+          setBookmarks(prev =>
+            prev.map(b =>
+              b.id === bookmark.id ? { ...b, syncStatus: "synced" } : b
             )
           );
         } catch (error) {
-          console.warn('Failed to sync bookmark to backend:', error);
           // Keep local bookmark even if backend sync fails
         }
 
         toast.success(`Saved "${job.title}"`);
       } catch (error) {
-        console.error('Failed to add bookmark:', error);
-        toast.error('Failed to save job');
+        toast.error("Failed to save job");
       }
     },
     [createBookmarkMutation]
@@ -117,24 +116,21 @@ export function useBookmarks(): UseBookmarksResult {
   const removeBookmark = useCallback(
     async (id: string) => {
       try {
-        const bookmark = bookmarks.find((b) => b.id === id);
+        const bookmark = bookmarks.find(b => b.id === id);
         if (!bookmark) return;
 
         await dbRemoveBookmark(id);
-        setBookmarks((prev) => prev.filter((b) => b.id !== id));
-        setBookmarkCount((prev) => Math.max(0, prev - 1));
+        setBookmarks(prev => prev.filter(b => b.id !== id));
+        setBookmarkCount(prev => Math.max(0, prev - 1));
 
         // Sync deletion to backend
         try {
           await deleteBookmarkMutation.mutateAsync({ jobId: bookmark.jobId });
-        } catch (error) {
-          console.warn('Failed to sync bookmark deletion:', error);
-        }
+        } catch (error) {}
 
-        toast.success('Removed from saved jobs');
+        toast.success("Removed from saved jobs");
       } catch (error) {
-        console.error('Failed to remove bookmark:', error);
-        toast.error('Failed to remove bookmark');
+        toast.error("Failed to remove bookmark");
       }
     },
     [bookmarks, deleteBookmarkMutation]
@@ -143,14 +139,16 @@ export function useBookmarks(): UseBookmarksResult {
   /**
    * Check if a job is bookmarked
    */
-  const checkIsBookmarked = useCallback(async (jobId: string): Promise<boolean> => {
-    try {
-      return await isJobBookmarked(jobId);
-    } catch (error) {
-      console.error('Failed to check bookmark status:', error);
-      return false;
-    }
-  }, []);
+  const checkIsBookmarked = useCallback(
+    async (jobId: string): Promise<boolean> => {
+      try {
+        return await isJobBookmarked(jobId);
+      } catch (error) {
+        return false;
+      }
+    },
+    []
+  );
 
   /**
    * Update bookmark notes
@@ -158,13 +156,10 @@ export function useBookmarks(): UseBookmarksResult {
   const updateNotes = useCallback(async (id: string, notes: string) => {
     try {
       await updateBookmarkNotes(id, notes);
-      setBookmarks((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, notes } : b))
-      );
-      toast.success('Notes updated');
+      setBookmarks(prev => prev.map(b => (b.id === id ? { ...b, notes } : b)));
+      toast.success("Notes updated");
     } catch (error) {
-      console.error('Failed to update notes:', error);
-      toast.error('Failed to update notes');
+      toast.error("Failed to update notes");
     }
   }, []);
 
@@ -173,7 +168,7 @@ export function useBookmarks(): UseBookmarksResult {
    */
   const syncBookmarks = useCallback(async () => {
     try {
-      const pending = await getBookmarksByStatus('pending');
+      const pending = await getBookmarksByStatus("pending");
 
       for (const bookmark of pending) {
         try {
@@ -187,10 +182,9 @@ export function useBookmarks(): UseBookmarksResult {
             notes: bookmark.notes,
           });
 
-          await updateBookmarkSyncStatus(bookmark.id, 'synced');
+          await updateBookmarkSyncStatus(bookmark.id, "synced");
         } catch (error) {
-          console.warn(`Failed to sync bookmark ${bookmark.id}:`, error);
-          await updateBookmarkSyncStatus(bookmark.id, 'failed');
+          await updateBookmarkSyncStatus(bookmark.id, "failed");
         }
       }
 
@@ -202,8 +196,7 @@ export function useBookmarks(): UseBookmarksResult {
         toast.success(`Synced ${pending.length} bookmarks`);
       }
     } catch (error) {
-      console.error('Failed to sync bookmarks:', error);
-      toast.error('Failed to sync bookmarks');
+      toast.error("Failed to sync bookmarks");
     }
   }, [createBookmarkMutation]);
 

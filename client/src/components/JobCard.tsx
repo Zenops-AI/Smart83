@@ -1,6 +1,6 @@
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { CheckCircle2, Shield, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, Shield, ThumbsUp, ThumbsDown } from "lucide-react";
 
 interface JobCardProps {
   job: any;
@@ -11,7 +11,7 @@ interface JobCardProps {
 
 /**
  * Smart83 Job Card Component
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Clear visual hierarchy with serif headings
  * - Eligibility indicators (Z83 requirement, verification status)
@@ -24,7 +24,7 @@ export function JobCard({ job, isActive, onApply, onDismiss }: JobCardProps) {
       className={`
         w-full h-full smart83-card flex flex-col justify-between
         transition-shadow duration-200
-        ${isActive ? 'shadow-md' : 'shadow-sm'}
+        ${isActive ? "shadow-md" : "shadow-sm"}
       `}
     >
       {/* Header: Employer & Location */}
@@ -48,9 +48,7 @@ export function JobCard({ job, isActive, onApply, onDismiss }: JobCardProps) {
         </div>
 
         {/* Location */}
-        <p className="text-sm text-foreground font-sans">
-          📍 {job.location}
-        </p>
+        <p className="text-sm text-foreground font-sans">📍 {job.location}</p>
 
         {/* Salary */}
         <p className="text-lg font-serif font-bold text-primary">
@@ -75,13 +73,19 @@ export function JobCard({ job, isActive, onApply, onDismiss }: JobCardProps) {
         )}
 
         {job.requiresZ83 && (
-          <Badge variant="outline" className="font-sans text-xs border-primary text-primary">
+          <Badge
+            variant="outline"
+            className="font-sans text-xs border-primary text-primary"
+          >
             Z83 Required
           </Badge>
         )}
 
         {job.isVerified && (
-          <Badge variant="default" className="font-sans text-xs bg-primary text-primary-foreground flex items-center gap-1">
+          <Badge
+            variant="default"
+            className="font-sans text-xs bg-primary text-primary-foreground flex items-center gap-1"
+          >
             <CheckCircle2 className="w-3 h-3" />
             Verified
           </Badge>

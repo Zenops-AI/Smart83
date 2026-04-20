@@ -1,6 +1,6 @@
 /**
  * Z83 (2021 Revision) Profile Data Structure
- * 
+ *
  * Represents the canonical vault for South African government job applications.
  * This structure maps directly to the Z83 form sections.
  */
@@ -12,8 +12,8 @@ export interface IdentityDemographics {
   dateOfBirth: string; // YYYY-MM-DD
   identityNumber: string; // 13 digits
   passportNumber?: string;
-  race: 'African' | 'Coloured' | 'Indian' | 'White' | '';
-  gender: 'Male' | 'Female' | '';
+  race: "African" | "Coloured" | "Indian" | "White" | "";
+  gender: "Male" | "Female" | "";
   disabilityStatus: boolean;
   natureOfDisability?: string;
   saCitizenship: boolean;
@@ -25,7 +25,7 @@ export interface IdentityDemographics {
 
 // Section C: Contact Details
 export interface ContactDetails {
-  preferredMethod: 'Email' | 'Post' | 'Telephone' | '';
+  preferredMethod: "Email" | "Post" | "Telephone" | "";
   contactNumber: string;
   emailAddress: string;
   postalAddress: string;
@@ -34,9 +34,9 @@ export interface ContactDetails {
 // Section D: Language Proficiency
 export interface LanguageProficiency {
   language: string;
-  speak: 'Good' | 'Fair' | 'Poor' | '';
-  read: 'Good' | 'Fair' | 'Poor' | '';
-  write: 'Good' | 'Fair' | 'Poor' | '';
+  speak: "Good" | "Fair" | "Poor" | "";
+  read: "Good" | "Fair" | "Poor" | "";
+  write: "Good" | "Fair" | "Poor" | "";
 }
 
 // Section E: Qualifications

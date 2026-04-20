@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 export interface SwipeGesture {
-  direction: 'left' | 'right' | 'none';
+  direction: "left" | "right" | "none";
   distance: number;
   velocity: number;
 }
@@ -16,12 +16,12 @@ interface TouchState {
 
 /**
  * Smart83 Swipe Engine Hook
- * 
+ *
  * Handles deterministic gesture detection for card swiping.
  * - Swipe Right: Authorize application (APPLY intent)
  * - Swipe Left: Permanent dismissal (DISMISS intent)
  * - Tap: View details (no state change)
- * 
+ *
  * Performance targets:
  * - First interaction: < 300ms from launch
  * - Frame rate: Constant 60fps during card transitions
@@ -33,7 +33,7 @@ export function useSwipeEngine(
   edgeThreshold = 40 // Pixels from card edges to ignore swipes
 ) {
   const [gesture, setGesture] = useState<SwipeGesture>({
-    direction: 'none',
+    direction: "none",
     distance: 0,
     velocity: 0,
   });
@@ -80,11 +80,11 @@ export function useSwipeEngine(
     // Only track horizontal swipes (ignore vertical scrolling)
     if (Math.abs(deltaX) > Math.abs(deltaY)) {
       e.preventDefault();
-      
+
       // Update gesture state for real-time UI feedback
-      const direction = deltaX > 0 ? 'right' : 'left';
+      const direction = deltaX > 0 ? "right" : "left";
       setGesture({
-        direction: direction as 'left' | 'right',
+        direction: direction as "left" | "right",
         distance: Math.abs(deltaX),
         velocity: 0, // Calculated on touch end
       });
@@ -102,7 +102,7 @@ export function useSwipeEngine(
     // Ignore if vertical swipe (scrolling)
     if (Math.abs(deltaY) > Math.abs(deltaX)) {
       touchState.current = null;
-      setGesture({ direction: 'none', distance: 0, velocity: 0 });
+      setGesture({ direction: "none", distance: 0, velocity: 0 });
       return;
     }
 
@@ -113,9 +113,9 @@ export function useSwipeEngine(
     const isValidSwipe = Math.abs(deltaX) > threshold && velocity > 0.3;
 
     if (isValidSwipe) {
-      const direction = deltaX > 0 ? 'right' : 'left';
+      const direction = deltaX > 0 ? "right" : "left";
       const finalGesture: SwipeGesture = {
-        direction: direction as 'left' | 'right',
+        direction: direction as "left" | "right",
         distance: Math.abs(deltaX),
         velocity,
       };
@@ -124,7 +124,7 @@ export function useSwipeEngine(
       onSwipe(finalGesture);
     } else {
       // Swipe didn't meet threshold, reset
-      setGesture({ direction: 'none', distance: 0, velocity: 0 });
+      setGesture({ direction: "none", distance: 0, velocity: 0 });
     }
 
     touchState.current = null;
@@ -135,14 +135,16 @@ export function useSwipeEngine(
     const element = elementRef.current;
     if (!element) return;
 
-    element.addEventListener('touchstart', handleTouchStart, { passive: false });
-    element.addEventListener('touchmove', handleTouchMove, { passive: false });
-    element.addEventListener('touchend', handleTouchEnd, { passive: true });
+    element.addEventListener("touchstart", handleTouchStart, {
+      passive: false,
+    });
+    element.addEventListener("touchmove", handleTouchMove, { passive: false });
+    element.addEventListener("touchend", handleTouchEnd, { passive: true });
 
     return () => {
-      element.removeEventListener('touchstart', handleTouchStart);
-      element.removeEventListener('touchmove', handleTouchMove);
-      element.removeEventListener('touchend', handleTouchEnd);
+      element.removeEventListener("touchstart", handleTouchStart);
+      element.removeEventListener("touchmove", handleTouchMove);
+      element.removeEventListener("touchend", handleTouchEnd);
     };
   }, [threshold, edgeThreshold]);
 
@@ -151,7 +153,7 @@ export function useSwipeEngine(
 
 /**
  * Card Stack Manager
- * 
+ *
  * Manages the z-index and animation state of cards in the swipe deck.
  * Ensures deterministic card removal and smooth transitions.
  */
@@ -168,12 +170,12 @@ export function useCardStack<T extends { id: string }>(
 
     // Wait for animation to complete before removing from DOM
     setTimeout(() => {
-      setDisplayCards((prev) => {
-        const removed = prev.find((c) => c.id === cardId);
+      setDisplayCards(prev => {
+        const removed = prev.find(c => c.id === cardId);
         if (removed && onCardRemove) {
           onCardRemove(removed);
         }
-        return prev.filter((c) => c.id !== cardId);
+        return prev.filter(c => c.id !== cardId);
       });
       setAnimatingCard(null);
     }, 250); // Match animation duration in CSS

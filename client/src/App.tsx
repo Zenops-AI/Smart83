@@ -1,29 +1,43 @@
-import { useState, useEffect } from 'react';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { ThemeProvider } from './contexts/ThemeContext';
-import ErrorBoundary from './components/ErrorBoundary';
-import { CollapsibleSidebar } from '@/components/CollapsibleSidebar';
-import JobDiscovery from '@/pages/JobDiscovery';
-import Login from '@/pages/Login';
-import SignUp from '@/pages/SignUp';
-import { DocumentVault, type Document } from '@/components/DocumentVault';
-import { ApplicationTracker, type Application } from '@/components/ApplicationTracker';
-import { Z83ProfileEditor } from '@/components/Z83ProfileEditor';
-import { useOutbox } from '@/hooks/useOutbox';
-import { toast } from 'sonner';
-import type { Z83Profile } from '@/types/z83';
-import SecurityPrivacy from '@/pages/SecurityPrivacy';
-import Settings from '@/pages/Settings';
-import SupportHelp from '@/pages/SupportHelp';
-import { AnalyticsDashboard } from '@/pages/AnalyticsDashboard';
-import AdminDashboard from '@/pages/AdminDashboard';
+import { useState, useEffect } from "react";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { CollapsibleSidebar } from "@/components/CollapsibleSidebar";
+import JobDiscovery from "@/pages/JobDiscovery";
+import Login from "@/pages/Login";
+import SignUp from "@/pages/SignUp";
+import { DocumentVault, type Document } from "@/components/DocumentVault";
+import {
+  ApplicationTracker,
+  type Application,
+} from "@/components/ApplicationTracker";
+import { Z83ProfileEditor } from "@/components/Z83ProfileEditor";
+import { useOutbox } from "@/hooks/useOutbox";
+import { toast } from "sonner";
+import type { Z83Profile } from "@/types/z83";
+import SecurityPrivacy from "@/pages/SecurityPrivacy";
+import Settings from "@/pages/Settings";
+import SupportHelp from "@/pages/SupportHelp";
+import { AnalyticsDashboard } from "@/pages/AnalyticsDashboard";
+import AdminDashboard from "@/pages/AdminDashboard";
 
-type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' | 'support' | 'analytics' | 'saved-jobs' | 'login' | 'signup' | 'admin';
+type Page =
+  | "discovery"
+  | "profile"
+  | "applications"
+  | "security"
+  | "settings"
+  | "support"
+  | "analytics"
+  | "saved-jobs"
+  | "login"
+  | "signup"
+  | "admin";
 
 /**
  * Smart83 Enhanced - Main App Component
- * 
+ *
  * Combines smart83-frontend's Civic Minimalism design with advanced features:
  * - Offline-first with Outbox Pattern
  * - Real-time job data from JSearch API with fallback
@@ -34,14 +48,31 @@ type Page = 'discovery' | 'profile' | 'applications' | 'security' | 'settings' |
  * - Advanced analytics dashboard
  */
 function Router() {
-  const [currentPage, setCurrentPage] = useState<Page>('discovery');
+  const [currentPage, setCurrentPage] = useState<Page>("discovery");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [profile, setProfile] = useState<Z83Profile>({
-    id: '',
+    id: "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    identity: { surname: '', firstNames: '', dateOfBirth: '', identityNumber: '', race: '', gender: '', disabilityStatus: false, saCitizenship: true, workPermit: false, criminalRecord: false, dismissalStatus: false },
-    contact: { preferredMethod: '', contactNumber: '', emailAddress: '', postalAddress: '' },
+    identity: {
+      surname: "",
+      firstNames: "",
+      dateOfBirth: "",
+      identityNumber: "",
+      race: "",
+      gender: "",
+      disabilityStatus: false,
+      saCitizenship: true,
+      workPermit: false,
+      criminalRecord: false,
+      dismissalStatus: false,
+    },
+    contact: {
+      preferredMethod: "",
+      contactNumber: "",
+      emailAddress: "",
+      postalAddress: "",
+    },
     languages: [],
     qualifications: [],
     workExperience: [],
@@ -56,37 +87,37 @@ function Router() {
 
   // Check if user is logged in on mount
   useEffect(() => {
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem("auth_token");
     if (token) {
       setIsLoggedIn(true);
     } else {
       setIsLoggedIn(false);
-      setCurrentPage('login');
+      setCurrentPage("login");
     }
   }, []);
 
   // Render login page
-  if (currentPage === 'login' || !isLoggedIn) {
+  if (currentPage === "login" || !isLoggedIn) {
     return <Login />;
   }
 
   // Render signup page
-  if (currentPage === 'signup') {
+  if (currentPage === "signup") {
     return <SignUp />;
   }
 
   // Render admin dashboard
-  if (currentPage === 'admin') {
+  if (currentPage === "admin") {
     return <AdminDashboard />;
   }
 
   // Render discovery page with JobDiscovery component
-  if (currentPage === 'discovery') {
+  if (currentPage === "discovery") {
     return <JobDiscovery />;
   }
 
   // Render profile page
-  if (currentPage === 'profile') {
+  if (currentPage === "profile") {
     return (
       <div className="flex h-screen bg-background">
         <CollapsibleSidebar
@@ -105,10 +136,7 @@ function Router() {
 
             {/* Z83 Profile Editor */}
             <div className="mb-8">
-              <Z83ProfileEditor 
-                profile={profile}
-                onUpdate={setProfile}
-              />
+              <Z83ProfileEditor profile={profile} onUpdate={setProfile} />
             </div>
           </div>
         </div>
@@ -117,7 +145,7 @@ function Router() {
   }
 
   // Render applications page
-  if (currentPage === 'applications') {
+  if (currentPage === "applications") {
     return (
       <div className="flex h-screen bg-background">
         <CollapsibleSidebar
@@ -134,9 +162,7 @@ function Router() {
               My Applications
             </h1>
 
-            <ApplicationTracker 
-              applications={applications}
-            />
+            <ApplicationTracker applications={applications} />
           </div>
         </div>
       </div>
@@ -144,7 +170,7 @@ function Router() {
   }
 
   // Render security page
-  if (currentPage === 'security') {
+  if (currentPage === "security") {
     return (
       <div className="flex h-screen bg-background">
         <CollapsibleSidebar
@@ -163,7 +189,7 @@ function Router() {
   }
 
   // Render settings page
-  if (currentPage === 'settings') {
+  if (currentPage === "settings") {
     return (
       <div className="flex h-screen bg-background">
         <CollapsibleSidebar
@@ -182,7 +208,7 @@ function Router() {
   }
 
   // Render support page
-  if (currentPage === 'support') {
+  if (currentPage === "support") {
     return (
       <div className="flex h-screen bg-background">
         <CollapsibleSidebar
@@ -201,7 +227,7 @@ function Router() {
   }
 
   // Render analytics page
-  if (currentPage === 'analytics') {
+  if (currentPage === "analytics") {
     return (
       <div className="flex h-screen bg-background">
         <CollapsibleSidebar

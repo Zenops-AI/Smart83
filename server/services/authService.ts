@@ -1,8 +1,8 @@
-import { hash, compare } from 'bcryptjs';
-import { randomUUID } from 'crypto';
-import { users } from '../../drizzle/schema';
-import { getDb } from '../db';
-import { eq } from 'drizzle-orm';
+import { hash, compare } from "bcryptjs";
+import { randomUUID } from "crypto";
+import { users } from "../../drizzle/schema";
+import { getDb } from "../db";
+import { eq } from "drizzle-orm";
 
 const SALT_ROUNDS = 10;
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -23,20 +23,23 @@ export function validateEmail(email: string): boolean {
  * - At least one lowercase letter
  * - At least one number
  */
-export function validatePassword(password: string): { valid: boolean; errors: string[] } {
+export function validatePassword(password: string): {
+  valid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
   if (password.length < 8) {
-    errors.push('Password must be at least 8 characters long');
+    errors.push("Password must be at least 8 characters long");
   }
   if (!/[A-Z]/.test(password)) {
-    errors.push('Password must contain at least one uppercase letter');
+    errors.push("Password must contain at least one uppercase letter");
   }
   if (!/[a-z]/.test(password)) {
-    errors.push('Password must contain at least one lowercase letter');
+    errors.push("Password must contain at least one lowercase letter");
   }
   if (!/[0-9]/.test(password)) {
-    errors.push('Password must contain at least one number');
+    errors.push("Password must contain at least one number");
   }
 
   return {
@@ -55,7 +58,10 @@ export async function hashPassword(password: string): Promise<string> {
 /**
  * Compare password with hash
  */
-export async function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
+export async function verifyPassword(
+  password: string,
+  passwordHash: string
+): Promise<boolean> {
   return compare(password, passwordHash);
 }
 
@@ -69,18 +75,18 @@ export async function registerUser(
 ) {
   // Validate email
   if (!validateEmail(email)) {
-    throw new Error('Invalid email format');
+    throw new Error("Invalid email format");
   }
 
   // Validate password
   const passwordValidation = validatePassword(password);
   if (!passwordValidation.valid) {
-    throw new Error(passwordValidation.errors.join('; '));
+    throw new Error(passwordValidation.errors.join("; "));
   }
 
   const db = await getDb();
   if (!db) {
-    throw new Error('Database not available');
+    throw new Error("Database not available");
   }
 
   // Check if user already exists
@@ -91,7 +97,7 @@ export async function registerUser(
     .limit(1);
 
   if (existing.length > 0) {
-    throw new Error('Email already registered');
+    throw new Error("Email already registered");
   }
 
   // Hash password
@@ -101,9 +107,9 @@ export async function registerUser(
   const result = await db.insert(users).values({
     email: email.toLowerCase(),
     passwordHash,
-    name: name || email.split('@')[0],
-    loginMethod: 'email',
-    role: 'user',
+    name: name || email.split("@")[0],
+    loginMethod: "email",
+    role: "user",
     lastSignedIn: new Date(),
   });
 
@@ -119,7 +125,7 @@ export async function registerUser(
 export async function loginUser(email: string, password: string) {
   const db = await getDb();
   if (!db) {
-    throw new Error('Database not available');
+    throw new Error("Database not available");
   }
 
   // Find user by email
@@ -130,19 +136,19 @@ export async function loginUser(email: string, password: string) {
     .limit(1);
 
   if (result.length === 0) {
-    throw new Error('Invalid email or password');
+    throw new Error("Invalid email or password");
   }
 
   const user = result[0];
 
   // Verify password
   if (!user.passwordHash) {
-    throw new Error('User account not configured for email login');
+    throw new Error("User account not configured for email login");
   }
 
   const passwordValid = await verifyPassword(password, user.passwordHash);
   if (!passwordValid) {
-    throw new Error('Invalid email or password');
+    throw new Error("Invalid email or password");
   }
 
   // Update last signed in
@@ -194,7 +200,7 @@ export async function updateUserProfile(
 ) {
   const db = await getDb();
   if (!db) {
-    throw new Error('Database not available');
+    throw new Error("Database not available");
   }
 
   const updateData: Record<string, any> = {
@@ -221,7 +227,7 @@ export async function changePassword(
 ) {
   const db = await getDb();
   if (!db) {
-    throw new Error('Database not available');
+    throw new Error("Database not available");
   }
 
   // Get user
@@ -232,25 +238,25 @@ export async function changePassword(
     .limit(1);
 
   if (result.length === 0) {
-    throw new Error('User not found');
+    throw new Error("User not found");
   }
 
   const user = result[0];
 
   // Verify old password
   if (!user.passwordHash) {
-    throw new Error('User account not configured for email login');
+    throw new Error("User account not configured for email login");
   }
 
   const oldPasswordValid = await verifyPassword(oldPassword, user.passwordHash);
   if (!oldPasswordValid) {
-    throw new Error('Current password is incorrect');
+    throw new Error("Current password is incorrect");
   }
 
   // Validate new password
   const passwordValidation = validatePassword(newPassword);
   if (!passwordValidation.valid) {
-    throw new Error(passwordValidation.errors.join('; '));
+    throw new Error(passwordValidation.errors.join("; "));
   }
 
   // Hash and update password
@@ -269,7 +275,7 @@ export async function changePassword(
 export async function requestPasswordReset(email: string) {
   const db = await getDb();
   if (!db) {
-    throw new Error('Database not available');
+    throw new Error("Database not available");
   }
 
   // Find user by email
@@ -296,7 +302,7 @@ export async function resetPassword(token: string, newPassword: string) {
   // Validate new password
   const passwordValidation = validatePassword(newPassword);
   if (!passwordValidation.valid) {
-    throw new Error(passwordValidation.errors.join('; '));
+    throw new Error(passwordValidation.errors.join("; "));
   }
 
   // In production, verify token and update password

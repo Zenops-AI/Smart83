@@ -13,12 +13,12 @@ export interface BookmarkedJob {
   jobUrl?: string;
   notes?: string;
   createdAt: number; // timestamp
-  syncStatus: 'pending' | 'synced' | 'failed';
+  syncStatus: "pending" | "synced" | "failed";
 }
 
-const DB_NAME = 'smart83-bookmarks';
+const DB_NAME = "smart83-bookmarks";
 const DB_VERSION = 1;
-const STORE_NAME = 'bookmarks';
+const STORE_NAME = "bookmarks";
 
 let db: IDBDatabase | null = null;
 
@@ -35,15 +35,15 @@ export async function initBookmarksDB(): Promise<IDBDatabase> {
       resolve(db);
     };
 
-    request.onupgradeneeded = (event) => {
+    request.onupgradeneeded = event => {
       const database = (event.target as IDBOpenDBRequest).result;
 
       // Create bookmarks object store
       if (!database.objectStoreNames.contains(STORE_NAME)) {
-        const store = database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        store.createIndex('jobId', 'jobId', { unique: false });
-        store.createIndex('syncStatus', 'syncStatus', { unique: false });
-        store.createIndex('createdAt', 'createdAt', { unique: false });
+        const store = database.createObjectStore(STORE_NAME, { keyPath: "id" });
+        store.createIndex("jobId", "jobId", { unique: false });
+        store.createIndex("syncStatus", "syncStatus", { unique: false });
+        store.createIndex("createdAt", "createdAt", { unique: false });
       }
     };
   });
@@ -62,16 +62,18 @@ async function getDB(): Promise<IDBDatabase> {
 /**
  * Add a bookmark
  */
-export async function addBookmark(bookmark: Omit<BookmarkedJob, 'id' | 'syncStatus'>): Promise<BookmarkedJob> {
+export async function addBookmark(
+  bookmark: Omit<BookmarkedJob, "id" | "syncStatus">
+): Promise<BookmarkedJob> {
   const database = await getDB();
   const bookmarkWithMeta: BookmarkedJob = {
     id: `${bookmark.jobId}-${Date.now()}`,
     ...bookmark,
-    syncStatus: 'pending',
+    syncStatus: "pending",
   };
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readwrite');
+    const transaction = database.transaction([STORE_NAME], "readwrite");
     const store = transaction.objectStore(STORE_NAME);
     const request = store.add(bookmarkWithMeta);
 
@@ -87,7 +89,7 @@ export async function removeBookmark(id: string): Promise<void> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readwrite');
+    const transaction = database.transaction([STORE_NAME], "readwrite");
     const store = transaction.objectStore(STORE_NAME);
     const request = store.delete(id);
 
@@ -103,7 +105,7 @@ export async function getAllBookmarks(): Promise<BookmarkedJob[]> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readonly');
+    const transaction = database.transaction([STORE_NAME], "readonly");
     const store = transaction.objectStore(STORE_NAME);
     const request = store.getAll();
 
@@ -115,13 +117,15 @@ export async function getAllBookmarks(): Promise<BookmarkedJob[]> {
 /**
  * Get bookmarks by sync status
  */
-export async function getBookmarksByStatus(status: 'pending' | 'synced' | 'failed'): Promise<BookmarkedJob[]> {
+export async function getBookmarksByStatus(
+  status: "pending" | "synced" | "failed"
+): Promise<BookmarkedJob[]> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readonly');
+    const transaction = database.transaction([STORE_NAME], "readonly");
     const store = transaction.objectStore(STORE_NAME);
-    const index = store.index('syncStatus');
+    const index = store.index("syncStatus");
     const request = index.getAll(status);
 
     request.onerror = () => reject(request.error);
@@ -136,9 +140,9 @@ export async function isJobBookmarked(jobId: string): Promise<boolean> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readonly');
+    const transaction = database.transaction([STORE_NAME], "readonly");
     const store = transaction.objectStore(STORE_NAME);
-    const index = store.index('jobId');
+    const index = store.index("jobId");
     const request = index.getAll(jobId);
 
     request.onerror = () => reject(request.error);
@@ -149,11 +153,14 @@ export async function isJobBookmarked(jobId: string): Promise<boolean> {
 /**
  * Update bookmark sync status
  */
-export async function updateBookmarkSyncStatus(id: string, status: 'pending' | 'synced' | 'failed'): Promise<void> {
+export async function updateBookmarkSyncStatus(
+  id: string,
+  status: "pending" | "synced" | "failed"
+): Promise<void> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readwrite');
+    const transaction = database.transaction([STORE_NAME], "readwrite");
     const store = transaction.objectStore(STORE_NAME);
     const getRequest = store.get(id);
 
@@ -166,7 +173,7 @@ export async function updateBookmarkSyncStatus(id: string, status: 'pending' | '
         updateRequest.onerror = () => reject(updateRequest.error);
         updateRequest.onsuccess = () => resolve();
       } else {
-        reject(new Error('Bookmark not found'));
+        reject(new Error("Bookmark not found"));
       }
     };
   });
@@ -175,11 +182,14 @@ export async function updateBookmarkSyncStatus(id: string, status: 'pending' | '
 /**
  * Update bookmark notes
  */
-export async function updateBookmarkNotes(id: string, notes: string): Promise<void> {
+export async function updateBookmarkNotes(
+  id: string,
+  notes: string
+): Promise<void> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readwrite');
+    const transaction = database.transaction([STORE_NAME], "readwrite");
     const store = transaction.objectStore(STORE_NAME);
     const getRequest = store.get(id);
 
@@ -192,7 +202,7 @@ export async function updateBookmarkNotes(id: string, notes: string): Promise<vo
         updateRequest.onerror = () => reject(updateRequest.error);
         updateRequest.onsuccess = () => resolve();
       } else {
-        reject(new Error('Bookmark not found'));
+        reject(new Error("Bookmark not found"));
       }
     };
   });
@@ -205,7 +215,7 @@ export async function clearAllBookmarks(): Promise<void> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readwrite');
+    const transaction = database.transaction([STORE_NAME], "readwrite");
     const store = transaction.objectStore(STORE_NAME);
     const request = store.clear();
 
@@ -221,7 +231,7 @@ export async function getBookmarkCount(): Promise<number> {
   const database = await getDB();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([STORE_NAME], 'readonly');
+    const transaction = database.transaction([STORE_NAME], "readonly");
     const store = transaction.objectStore(STORE_NAME);
     const request = store.count();
 

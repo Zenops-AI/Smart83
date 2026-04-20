@@ -1,7 +1,20 @@
 import { eq, and, desc, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, jobs, applications, documents, messages, conversations, analytics, syncQueue, featureFlags, bookmarks, type InsertBookmark } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  InsertUser,
+  users,
+  jobs,
+  applications,
+  documents,
+  messages,
+  conversations,
+  analytics,
+  syncQueue,
+  featureFlags,
+  bookmarks,
+  type InsertBookmark,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -11,7 +24,6 @@ export async function getDb() {
     try {
       _db = drizzle(process.env.DATABASE_URL);
     } catch (error) {
-      console.warn("[Database] Failed to connect:", error);
       _db = null;
     }
   }
@@ -25,7 +37,6 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
   const db = await getDb();
   if (!db) {
-    console.warn("[Database] Cannot upsert user: database not available");
     return;
   }
 
@@ -40,7 +51,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
-      if (field === 'email') return; // email is already set above
+      if (field === "email") return; // email is already set above
       const value = user[field];
       if (value === undefined) return;
       const normalized = value ?? null;
@@ -58,8 +69,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.role = user.role;
       updateSet.role = user.role;
     } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
+      values.role = "admin";
+      updateSet.role = "admin";
     }
 
     if (!values.lastSignedIn) {
@@ -74,7 +85,6 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       set: updateSet,
     });
   } catch (error) {
-    console.error("[Database] Failed to upsert user:", error);
     throw error;
   }
 }
@@ -82,11 +92,14 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
     return undefined;
   }
 
-  const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.openId, openId))
+    .limit(1);
 
   return result.length > 0 ? result[0] : undefined;
 }
@@ -101,7 +114,11 @@ export async function getJobs(limit: number = 10, offset: number = 0) {
 export async function getJobById(jobId: number) {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(jobs).where(eq(jobs.id, jobId)).limit(1);
+  const result = await db
+    .select()
+    .from(jobs)
+    .where(eq(jobs.id, jobId))
+    .limit(1);
   return result[0];
 }
 
@@ -112,17 +129,25 @@ export async function getUserApplications(userId: number) {
   return db.select().from(applications).where(eq(applications.userId, userId));
 }
 
-export async function createApplication(data: typeof applications.$inferInsert) {
+export async function createApplication(
+  data: typeof applications.$inferInsert
+) {
   const db = await getDb();
   if (!db) return undefined;
   const result = await db.insert(applications).values(data);
   return result;
 }
 
-export async function updateApplicationStatus(applicationId: number, status: 'draft' | 'submitted' | 'reviewed' | 'rejected' | 'accepted') {
+export async function updateApplicationStatus(
+  applicationId: number,
+  status: "draft" | "submitted" | "reviewed" | "rejected" | "accepted"
+) {
   const db = await getDb();
   if (!db) return undefined;
-  return db.update(applications).set({ status }).where(eq(applications.id, applicationId));
+  return db
+    .update(applications)
+    .set({ status })
+    .where(eq(applications.id, applicationId));
 }
 
 // Document queries
@@ -135,7 +160,10 @@ export async function getUserDocuments(userId: number) {
 export async function getDocumentsByType(userId: number, type: string) {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(documents).where(and(eq(documents.userId, userId), eq(documents.type, type)));
+  return db
+    .select()
+    .from(documents)
+    .where(and(eq(documents.userId, userId), eq(documents.type, type)));
 }
 
 export async function createDocument(data: typeof documents.$inferInsert) {
@@ -148,7 +176,11 @@ export async function createDocument(data: typeof documents.$inferInsert) {
 export async function getConversationMessages(conversationId: number) {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(messages).where(eq(messages.conversationId, conversationId)).orderBy(asc(messages.createdAt));
+  return db
+    .select()
+    .from(messages)
+    .where(eq(messages.conversationId, conversationId))
+    .orderBy(asc(messages.createdAt));
 }
 
 export async function createMessage(data: typeof messages.$inferInsert) {
@@ -160,17 +192,27 @@ export async function createMessage(data: typeof messages.$inferInsert) {
 export async function getUserConversations(userId: number) {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(conversations).where(eq(conversations.userId, userId)).orderBy(desc(conversations.lastMessageAt));
+  return db
+    .select()
+    .from(conversations)
+    .where(eq(conversations.userId, userId))
+    .orderBy(desc(conversations.lastMessageAt));
 }
 
-export async function createConversation(data: typeof conversations.$inferInsert) {
+export async function createConversation(
+  data: typeof conversations.$inferInsert
+) {
   const db = await getDb();
   if (!db) return undefined;
   return db.insert(conversations).values(data);
 }
 
 // Analytics queries
-export async function trackEvent(userId: number, eventType: string, eventData?: any) {
+export async function trackEvent(
+  userId: number,
+  eventType: string,
+  eventData?: any
+) {
   const db = await getDb();
   if (!db) return undefined;
   return db.insert(analytics).values({ userId, eventType, eventData });
@@ -180,7 +222,12 @@ export async function getUserAnalytics(userId: number, eventType?: string) {
   const db = await getDb();
   if (!db) return [];
   if (eventType) {
-    return db.select().from(analytics).where(and(eq(analytics.userId, userId), eq(analytics.eventType, eventType)));
+    return db
+      .select()
+      .from(analytics)
+      .where(
+        and(eq(analytics.userId, userId), eq(analytics.eventType, eventType))
+      );
   }
   return db.select().from(analytics).where(eq(analytics.userId, userId));
 }
@@ -189,7 +236,10 @@ export async function getUserAnalytics(userId: number, eventType?: string) {
 export async function getPendingSyncItems(userId: number) {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(syncQueue).where(and(eq(syncQueue.userId, userId), eq(syncQueue.status, 'pending')));
+  return db
+    .select()
+    .from(syncQueue)
+    .where(and(eq(syncQueue.userId, userId), eq(syncQueue.status, "pending")));
 }
 
 export async function addToSyncQueue(data: typeof syncQueue.$inferInsert) {
@@ -198,17 +248,28 @@ export async function addToSyncQueue(data: typeof syncQueue.$inferInsert) {
   return db.insert(syncQueue).values(data);
 }
 
-export async function updateSyncQueueStatus(syncId: number, status: string, error?: string) {
+export async function updateSyncQueueStatus(
+  syncId: number,
+  status: string,
+  error?: string
+) {
   const db = await getDb();
   if (!db) return undefined;
-  return db.update(syncQueue).set({ status: status as any, error }).where(eq(syncQueue.id, syncId));
+  return db
+    .update(syncQueue)
+    .set({ status: status as any, error })
+    .where(eq(syncQueue.id, syncId));
 }
 
 // Feature flags queries
 export async function getFeatureFlag(name: string) {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(featureFlags).where(eq(featureFlags.name, name)).limit(1);
+  const result = await db
+    .select()
+    .from(featureFlags)
+    .where(eq(featureFlags.name, name))
+    .limit(1);
   return result[0];
 }
 
@@ -218,21 +279,25 @@ export async function getAllFeatureFlags() {
   return db.select().from(featureFlags);
 }
 
-export async function isFeatureEnabled(name: string, userId?: number): Promise<boolean> {
+export async function isFeatureEnabled(
+  name: string,
+  userId?: number
+): Promise<boolean> {
   const flag = await getFeatureFlag(name);
   if (!flag || !flag.enabled) return false;
-  
+
   // Check rollout percentage
   const rolloutPercentage = flag.rolloutPercentage ?? 0;
   if (rolloutPercentage < 100 && userId) {
-    const hash = (userId.toString() + name).split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    const hash = (userId.toString() + name)
+      .split("")
+      .reduce((acc, c) => acc + c.charCodeAt(0), 0);
     const percentage = (hash % 100) + 1;
     return percentage <= rolloutPercentage;
   }
-  
+
   return true;
 }
-
 
 // Bookmarks queries
 export async function createBookmark(data: InsertBookmark) {
@@ -245,22 +310,28 @@ export async function createBookmark(data: InsertBookmark) {
 export async function deleteBookmark(userId: number, jobId: string) {
   const db = await getDb();
   if (!db) return undefined;
-  return db.delete(bookmarks).where(
-    and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId))
-  );
+  return db
+    .delete(bookmarks)
+    .where(and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId)));
 }
 
 export async function getUserBookmarks(userId: number) {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(bookmarks).where(eq(bookmarks.userId, userId)).orderBy(desc(bookmarks.createdAt));
+  return db
+    .select()
+    .from(bookmarks)
+    .where(eq(bookmarks.userId, userId))
+    .orderBy(desc(bookmarks.createdAt));
 }
 
 export async function getBookmark(userId: number, jobId: string) {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(bookmarks).where(
-    and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId))
-  ).limit(1);
+  const result = await db
+    .select()
+    .from(bookmarks)
+    .where(and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId)))
+    .limit(1);
   return result[0];
 }

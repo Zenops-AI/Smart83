@@ -3,8 +3,8 @@
  * tRPC endpoints for analytics queries and mutations
  */
 
-import { router, publicProcedure, protectedProcedure } from '../_core/trpc';
-import { z } from 'zod';
+import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { z } from "zod";
 import {
   trackJobView,
   trackJobSwipe,
@@ -15,7 +15,7 @@ import {
   updateUserAnalyticsSummary,
   getTrendingJobs,
   getUserRecentActivity,
-} from '../services/analyticsService';
+} from "../services/analyticsService";
 
 export const analyticsRouter = router({
   /**
@@ -33,7 +33,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobView({
-        userId: String(ctx.user?.id || ''),
+        userId: String(ctx.user?.id || ""),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -52,14 +52,14 @@ export const analyticsRouter = router({
         jobId: z.string(),
         jobTitle: z.string(),
         employer: z.string(),
-        action: z.enum(['dismiss', 'apply']),
+        action: z.enum(["dismiss", "apply"]),
         swipeDirection: z.string().optional(),
         swipeVelocity: z.number().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobSwipe({
-        userId: String(ctx.user?.id || ''),
+        userId: String(ctx.user?.id || ""),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -84,7 +84,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobApplication({
-        userId: String(ctx.user?.id || ''),
+        userId: String(ctx.user?.id || ""),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -107,7 +107,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackJobBookmark({
-        userId: String(ctx.user?.id || ''),
+        userId: String(ctx.user?.id || ""),
         jobId: input.jobId,
         jobTitle: input.jobTitle,
         employer: input.employer,
@@ -133,7 +133,7 @@ export const analyticsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       await trackSearch({
-        userId: String(ctx.user?.id || ''),
+        userId: String(ctx.user?.id || ""),
         searchQuery: input.searchQuery,
         location: input.location,
         salaryMin: input.salaryMin,
@@ -150,14 +150,16 @@ export const analyticsRouter = router({
    */
   getUserAnalytics: protectedProcedure.query(async ({ ctx }) => {
     const analytics = await getUserAnalytics(String(ctx.user.id));
-    return analytics || {
-      totalJobsViewed: 0,
-      totalJobsSwiped: 0,
-      totalJobsApplied: 0,
-      totalJobsBookmarked: 0,
-      swipeAcceptanceRate: 0,
-      applicationSuccessRate: 0,
-    };
+    return (
+      analytics || {
+        totalJobsViewed: 0,
+        totalJobsSwiped: 0,
+        totalJobsApplied: 0,
+        totalJobsBookmarked: 0,
+        swipeAcceptanceRate: 0,
+        applicationSuccessRate: 0,
+      }
+    );
   }),
 
   /**

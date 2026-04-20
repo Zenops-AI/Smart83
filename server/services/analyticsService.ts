@@ -3,7 +3,7 @@
  * Tracks user interactions with jobs and generates insights
  */
 
-import { getDb } from '../db';
+import { getDb } from "../db";
 import {
   jobViewEvents,
   jobSwipeEvents,
@@ -12,8 +12,8 @@ import {
   userSearchEvents,
   userAnalyticsSummary,
   jobPopularityMetrics,
-} from '../../drizzle/analytics-schema';
-import { eq, and, desc, sql } from 'drizzle-orm';
+} from "../../drizzle/analytics-schema";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface JobViewEvent {
   userId: string;
@@ -29,7 +29,7 @@ export interface JobSwipeEvent {
   jobId: string;
   jobTitle: string;
   employer: string;
-  action: 'dismiss' | 'apply';
+  action: "dismiss" | "apply";
   swipeDirection?: string;
   swipeVelocity?: number;
 }
@@ -82,7 +82,6 @@ export async function trackJobView(event: JobViewEvent): Promise<void> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return;
     }
     await db.insert(jobViewEvents).values({
@@ -91,16 +90,13 @@ export async function trackJobView(event: JobViewEvent): Promise<void> {
       jobTitle: event.jobTitle,
       employer: event.employer,
       viewDuration: event.viewDuration || 0,
-      source: event.source || 'job_discovery',
-    });
-
-    console.log('[Analytics] Tracked job view:', {
-      userId: event.userId,
-      jobId: event.jobId,
-      jobTitle: event.jobTitle,
+      source: event.source || "job_discovery",
     });
   } catch (error) {
-    console.error('[Analytics] Error tracking job view:', error);
+    console.error(
+      "[Analytics] Error tracking job view",
+      error instanceof Error ? error : new Error(String(error))
+    );
   }
 }
 
@@ -111,7 +107,6 @@ export async function trackJobSwipe(event: JobSwipeEvent): Promise<void> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return;
     }
     await db.insert(jobSwipeEvents).values({
@@ -121,27 +116,27 @@ export async function trackJobSwipe(event: JobSwipeEvent): Promise<void> {
       employer: event.employer,
       action: event.action,
       swipeDirection: event.swipeDirection,
-      swipeVelocity: event.swipeVelocity ? String(event.swipeVelocity) : undefined,
-    });
-
-    console.log('[Analytics] Tracked job swipe:', {
-      userId: event.userId,
-      jobId: event.jobId,
-      action: event.action,
+      swipeVelocity: event.swipeVelocity
+        ? String(event.swipeVelocity)
+        : undefined,
     });
   } catch (error) {
-    console.error('[Analytics] Error tracking job swipe:', error);
+    console.error(
+      "[Analytics] Error tracking job swipe",
+      error instanceof Error ? error : new Error(String(error))
+    );
   }
 }
 
 /**
  * Track job application event
  */
-export async function trackJobApplication(event: JobApplicationEvent): Promise<void> {
+export async function trackJobApplication(
+  event: JobApplicationEvent
+): Promise<void> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return;
     }
     await db.insert(jobApplicationEvents).values({
@@ -151,15 +146,7 @@ export async function trackJobApplication(event: JobApplicationEvent): Promise<v
       employer: event.employer,
       source: event.source,
     });
-
-    console.log('[Analytics] Tracked job application:', {
-      userId: event.userId,
-      jobId: event.jobId,
-      jobTitle: event.jobTitle,
-    });
-  } catch (error) {
-    console.error('[Analytics] Error tracking job application:', error);
-  }
+  } catch (error) {}
 }
 
 /**
@@ -169,7 +156,6 @@ export async function trackJobBookmark(event: JobBookmarkEvent): Promise<void> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return;
     }
     await db.insert(jobBookmarkEvents).values({
@@ -180,15 +166,7 @@ export async function trackJobBookmark(event: JobBookmarkEvent): Promise<void> {
       isBookmarked: event.isBookmarked,
       unbookmarkedAt: !event.isBookmarked ? new Date() : undefined,
     });
-
-    console.log('[Analytics] Tracked job bookmark:', {
-      userId: event.userId,
-      jobId: event.jobId,
-      isBookmarked: event.isBookmarked,
-    });
-  } catch (error) {
-    console.error('[Analytics] Error tracking job bookmark:', error);
-  }
+  } catch (error) {}
 }
 
 /**
@@ -198,7 +176,6 @@ export async function trackSearch(event: UserSearchEvent): Promise<void> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return;
     }
     await db.insert(userSearchEvents).values({
@@ -211,25 +188,18 @@ export async function trackSearch(event: UserSearchEvent): Promise<void> {
       isRemote: event.isRemote,
       resultsCount: event.resultsCount,
     });
-
-    console.log('[Analytics] Tracked search:', {
-      userId: event.userId,
-      searchQuery: event.searchQuery,
-      resultsCount: event.resultsCount,
-    });
-  } catch (error) {
-    console.error('[Analytics] Error tracking search:', error);
-  }
+  } catch (error) {}
 }
 
 /**
  * Get user analytics summary
  */
-export async function getUserAnalytics(userId: string): Promise<UserAnalytics | null> {
+export async function getUserAnalytics(
+  userId: string
+): Promise<UserAnalytics | null> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return null;
     }
 
@@ -258,7 +228,10 @@ export async function getUserAnalytics(userId: string): Promise<UserAnalytics | 
       lastActivityAt: data.lastActivityAt || undefined,
     };
   } catch (error) {
-    console.error('[Analytics] Error getting user analytics:', error);
+    console.error(
+      "[Analytics] Error getting user analytics",
+      error instanceof Error ? error : new Error(String(error))
+    );
     return null;
   }
 }
@@ -266,11 +239,12 @@ export async function getUserAnalytics(userId: string): Promise<UserAnalytics | 
 /**
  * Update user analytics summary (should be called periodically)
  */
-export async function updateUserAnalyticsSummary(userId: string): Promise<void> {
+export async function updateUserAnalyticsSummary(
+  userId: string
+): Promise<void> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return;
     }
 
@@ -293,14 +267,20 @@ export async function updateUserAnalyticsSummary(userId: string): Promise<void> 
     const bookmarks = await db
       .select({ count: sql`COUNT(*)` })
       .from(jobBookmarkEvents)
-      .where(and(eq(jobBookmarkEvents.userId, userId), eq(jobBookmarkEvents.isBookmarked, true)));
+      .where(
+        and(
+          eq(jobBookmarkEvents.userId, userId),
+          eq(jobBookmarkEvents.isBookmarked, true)
+        )
+      );
 
     const totalViewed = Number(views[0]?.count) || 0;
     const totalSwiped = Number(swipes[0]?.count) || 0;
     const totalApplied = Number(applications[0]?.count) || 0;
     const totalBookmarked = Number(bookmarks[0]?.count) || 0;
 
-    const swipeAcceptanceRate = totalSwiped > 0 ? (totalApplied / totalSwiped) * 100 : 0;
+    const swipeAcceptanceRate =
+      totalSwiped > 0 ? (totalApplied / totalSwiped) * 100 : 0;
 
     // Get most viewed job
     const mostViewed = await db
@@ -348,17 +328,7 @@ export async function updateUserAnalyticsSummary(userId: string): Promise<void> 
         lastActivityAt: new Date(),
       });
     }
-
-    console.log('[Analytics] Updated user analytics summary:', {
-      userId,
-      totalViewed,
-      totalSwiped,
-      totalApplied,
-      swipeAcceptanceRate: swipeAcceptanceRate.toFixed(2) + '%',
-    });
-  } catch (error) {
-    console.error('[Analytics] Error updating user analytics summary:', error);
-  }
+  } catch (error) {}
 }
 
 /**
@@ -368,7 +338,6 @@ export async function getTrendingJobs(limit: number = 10): Promise<any[]> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return [];
     }
 
@@ -380,7 +349,6 @@ export async function getTrendingJobs(limit: number = 10): Promise<any[]> {
 
     return trending;
   } catch (error) {
-    console.error('[Analytics] Error getting trending jobs:', error);
     return [];
   }
 }
@@ -388,11 +356,13 @@ export async function getTrendingJobs(limit: number = 10): Promise<any[]> {
 /**
  * Get user's recent activity
  */
-export async function getUserRecentActivity(userId: string, limit: number = 20): Promise<any[]> {
+export async function getUserRecentActivity(
+  userId: string,
+  limit: number = 20
+): Promise<any[]> {
   try {
     const db = await getDb();
     if (!db) {
-      console.warn('[Analytics] Database not available');
       return [];
     }
 
@@ -441,7 +411,6 @@ export async function getUserRecentActivity(userId: string, limit: number = 20):
 
     return combined.slice(0, limit);
   } catch (error) {
-    console.error('[Analytics] Error getting user recent activity:', error);
     return [];
   }
 }

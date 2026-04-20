@@ -3,7 +3,12 @@
  * Handles background synchronization of queued actions with exponential backoff
  */
 
-import { getPendingSyncItems, updateSyncQueueStatus, createApplication, updateApplicationStatus } from '../db';
+import {
+  getPendingSyncItems,
+  updateSyncQueueStatus,
+  createApplication,
+  updateApplicationStatus,
+} from "../db";
 
 export interface SyncItem {
   id: number;
@@ -30,21 +35,21 @@ export function getBackoffDelay(retries: number): number {
 export async function processSyncItem(item: SyncItem): Promise<boolean> {
   try {
     switch (item.action) {
-      case 'APPLY':
+      case "APPLY":
         await createApplication({
           userId: item.userId,
           jobId: item.payload.jobId,
-          status: 'submitted',
+          status: "submitted",
           appliedAt: new Date(),
           submittedAt: new Date(),
         });
         break;
 
-      case 'UPDATE_PROFILE':
+      case "UPDATE_PROFILE":
         // Profile update would be handled separately
         break;
 
-      case 'DISMISS':
+      case "DISMISS":
         // Track dismissal in analytics
         break;
 
@@ -52,18 +57,19 @@ export async function processSyncItem(item: SyncItem): Promise<boolean> {
         throw new Error(`Unknown action: ${item.action}`);
     }
 
-    await updateSyncQueueStatus(item.id, 'synced');
+    await updateSyncQueueStatus(item.id, "synced");
     return true;
   } catch (error) {
     const retries = ((item.retries as number) ?? 0) + 1;
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
 
     if (retries >= MAX_RETRIES) {
-      await updateSyncQueueStatus(item.id, 'failed', errorMessage);
+      await updateSyncQueueStatus(item.id, "failed", errorMessage);
       return false;
     }
 
-    await updateSyncQueueStatus(item.id, 'pending', errorMessage);
+    await updateSyncQueueStatus(item.id, "pending", errorMessage);
     return false;
   }
 }
@@ -71,7 +77,9 @@ export async function processSyncItem(item: SyncItem): Promise<boolean> {
 /**
  * Sync all pending items for a user
  */
-export async function syncUserQueue(userId: number): Promise<{ synced: number; failed: number }> {
+export async function syncUserQueue(
+  userId: number
+): Promise<{ synced: number; failed: number }> {
   const pendingItems = await getPendingSyncItems(userId);
   let synced = 0;
   let failed = 0;

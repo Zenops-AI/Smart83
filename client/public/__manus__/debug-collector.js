@@ -807,7 +807,6 @@
   try {
     installUiEventListeners();
   } catch (e) {
-    console.warn("[Manus] Failed to install UI listeners:", e);
   }
 
   // Mark as initialized
@@ -816,6 +815,4 @@
     store: store,
     forceReport: reportLogs,
   };
-
-  console.debug("[Manus] Debug collector initialized (no rrweb, UI events only)");
 })();

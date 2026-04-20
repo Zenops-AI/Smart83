@@ -1,7 +1,12 @@
-import { CheckCircle2, Clock, XCircle, AlertCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { CheckCircle2, Clock, XCircle, AlertCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
-export type ApplicationStatus = 'submitted' | 'viewed' | 'shortlisted' | 'rejected' | 'action_required';
+export type ApplicationStatus =
+  | "submitted"
+  | "viewed"
+  | "shortlisted"
+  | "rejected"
+  | "action_required";
 
 export interface Application {
   id: string;
@@ -19,7 +24,7 @@ interface ApplicationTrackerProps {
 
 /**
  * Smart83 Application Tracker Component
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Timeline-style status display
  * - Clear visual indicators for each status
@@ -29,48 +34,48 @@ interface ApplicationTrackerProps {
 export function ApplicationTracker({ applications }: ApplicationTrackerProps) {
   const getStatusIcon = (status: ApplicationStatus) => {
     switch (status) {
-      case 'submitted':
+      case "submitted":
         return <Clock className="w-5 h-5 text-muted-foreground" />;
-      case 'viewed':
+      case "viewed":
         return <CheckCircle2 className="w-5 h-5 text-primary" />;
-      case 'shortlisted':
+      case "shortlisted":
         return <CheckCircle2 className="w-5 h-5 text-primary" />;
-      case 'rejected':
+      case "rejected":
         return <XCircle className="w-5 h-5 text-destructive" />;
-      case 'action_required':
+      case "action_required":
         return <AlertCircle className="w-5 h-5 text-primary" />;
     }
   };
 
   const getStatusLabel = (status: ApplicationStatus) => {
     switch (status) {
-      case 'submitted':
-        return 'Submitted';
-      case 'viewed':
-        return 'Viewed by Employer';
-      case 'shortlisted':
-        return 'Shortlisted';
-      case 'rejected':
-        return 'Not Selected';
-      case 'action_required':
-        return 'Action Required';
+      case "submitted":
+        return "Submitted";
+      case "viewed":
+        return "Viewed by Employer";
+      case "shortlisted":
+        return "Shortlisted";
+      case "rejected":
+        return "Not Selected";
+      case "action_required":
+        return "Action Required";
     }
   };
 
   const getStatusBadgeVariant = (
     status: ApplicationStatus
-  ): 'default' | 'secondary' | 'outline' | 'destructive' => {
+  ): "default" | "secondary" | "outline" | "destructive" => {
     switch (status) {
-      case 'submitted':
-        return 'secondary';
-      case 'viewed':
-        return 'default';
-      case 'shortlisted':
-        return 'default';
-      case 'rejected':
-        return 'destructive';
-      case 'action_required':
-        return 'outline';
+      case "submitted":
+        return "secondary";
+      case "viewed":
+        return "default";
+      case "shortlisted":
+        return "default";
+      case "rejected":
+        return "destructive";
+      case "action_required":
+        return "outline";
     }
   };
 
@@ -91,7 +96,7 @@ export function ApplicationTracker({ applications }: ApplicationTrackerProps) {
       </h2>
 
       <div className="space-y-3">
-        {applications.map((app) => (
+        {applications.map(app => (
           <div
             key={app.id}
             className="smart83-card flex items-start justify-between gap-4 hover:shadow-md transition-shadow"
@@ -110,14 +115,20 @@ export function ApplicationTracker({ applications }: ApplicationTrackerProps) {
                   {app.employer}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Submitted {app.submittedAt ? new Date(app.submittedAt).toLocaleDateString() : 'N/A'}
+                  Submitted{" "}
+                  {app.submittedAt
+                    ? new Date(app.submittedAt).toLocaleDateString()
+                    : "N/A"}
                 </p>
               </div>
             </div>
 
             {/* Right: Status Badge */}
             <div className="flex-shrink-0">
-              <Badge variant={getStatusBadgeVariant(app.status)} className="font-sans text-xs whitespace-nowrap">
+              <Badge
+                variant={getStatusBadgeVariant(app.status)}
+                className="font-sans text-xs whitespace-nowrap"
+              >
                 {getStatusLabel(app.status)}
               </Badge>
             </div>

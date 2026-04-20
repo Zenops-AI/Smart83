@@ -1,7 +1,7 @@
-import { router, protectedProcedure } from '../_core/trpc';
-import { z } from 'zod';
-import { TRPCError } from '@trpc/server';
-import * as db from '../db';
+import { router, protectedProcedure } from "../_core/trpc";
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import * as db from "../db";
 
 /**
  * Admin Router - Full system management and support
@@ -10,10 +10,10 @@ import * as db from '../db';
 
 // Admin-only procedure wrapper
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  if (ctx.user?.role !== 'admin') {
+  if (ctx.user?.role !== "admin") {
     throw new TRPCError({
-      code: 'FORBIDDEN',
-      message: 'Admin access required',
+      code: "FORBIDDEN",
+      message: "Admin access required",
     });
   }
   return next({ ctx });
@@ -31,7 +31,7 @@ export const adminRouter = router({
       // Get user by openId (we don't have direct getUserById, so use getUserByOpenId)
       // In production, add a getUserById function to db.ts
       return {
-        message: 'User lookup - implement in production',
+        message: "User lookup - implement in production",
         userId: input.userId,
       };
     }),
@@ -40,11 +40,13 @@ export const adminRouter = router({
    * Get all applications (admin view)
    */
   getAllApplications: adminProcedure
-    .input(z.object({
-      page: z.number().default(1),
-      limit: z.number().default(20),
-      status: z.string().optional(),
-    }))
+    .input(
+      z.object({
+        page: z.number().default(1),
+        limit: z.number().default(20),
+        status: z.string().optional(),
+      })
+    )
     .query(async ({ input }) => {
       // In production, query all applications from database
       return {
@@ -60,18 +62,26 @@ export const adminRouter = router({
    * Update application status
    */
   updateApplicationStatus: adminProcedure
-    .input(z.object({
-      applicationId: z.number(),
-      status: z.enum(['draft', 'submitted', 'reviewed', 'rejected', 'accepted']),
-    }))
+    .input(
+      z.object({
+        applicationId: z.number(),
+        status: z.enum([
+          "draft",
+          "submitted",
+          "reviewed",
+          "rejected",
+          "accepted",
+        ]),
+      })
+    )
     .mutation(async ({ input }) => {
       try {
         await db.updateApplicationStatus(input.applicationId, input.status);
         return { success: true };
       } catch (error) {
         throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Failed to update application status',
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update application status",
         });
       }
     }),
@@ -111,10 +121,12 @@ export const adminRouter = router({
    * Get recent activity log
    */
   getActivityLog: adminProcedure
-    .input(z.object({
-      limit: z.number().default(50),
-      type: z.string().optional(),
-    }))
+    .input(
+      z.object({
+        limit: z.number().default(50),
+        type: z.string().optional(),
+      })
+    )
     .query(async ({ input }) => {
       // In production, query analytics events from database
       return [];
@@ -126,21 +138,19 @@ export const adminRouter = router({
    * Send support message to user
    */
   sendSupportMessage: adminProcedure
-    .input(z.object({
-      userId: z.number(),
-      subject: z.string(),
-      message: z.string(),
-    }))
+    .input(
+      z.object({
+        userId: z.number(),
+        subject: z.string(),
+        message: z.string(),
+      })
+    )
     .mutation(async ({ input }) => {
       // In production, send email via email service
-      console.log(`📧 Support message to user ${input.userId}:`, {
-        subject: input.subject,
-        message: input.message,
-      });
 
       return {
         success: true,
-        message: 'Support message sent',
+        message: "Support message sent",
       };
     }),
 
@@ -151,7 +161,7 @@ export const adminRouter = router({
    */
   getSystemHealth: adminProcedure.query(async () => {
     return {
-      status: 'healthy',
+      status: "healthy",
       uptime: process.uptime(),
       memory: {
         used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
@@ -165,17 +175,17 @@ export const adminRouter = router({
    * Broadcast announcement to all users
    */
   broadcastAnnouncement: adminProcedure
-    .input(z.object({
-      title: z.string(),
-      message: z.string(),
-      type: z.enum(['info', 'warning', 'success']).default('info'),
-    }))
+    .input(
+      z.object({
+        title: z.string(),
+        message: z.string(),
+        type: z.enum(["info", "warning", "success"]).default("info"),
+      })
+    )
     .mutation(async ({ input }) => {
-      console.log('📢 Broadcast announcement:', input);
-
       return {
         success: true,
-        message: 'Announcement sent to all users',
+        message: "Announcement sent to all users",
       };
     }),
 
@@ -183,10 +193,12 @@ export const adminRouter = router({
    * Export system data
    */
   exportData: adminProcedure
-    .input(z.object({
-      type: z.enum(['users', 'applications', 'analytics', 'all']),
-      format: z.enum(['json', 'csv']).default('json'),
-    }))
+    .input(
+      z.object({
+        type: z.enum(["users", "applications", "analytics", "all"]),
+        format: z.enum(["json", "csv"]).default("json"),
+      })
+    )
     .query(async ({ input }) => {
       return {
         success: true,
@@ -208,13 +220,14 @@ export const adminRouter = router({
    * Toggle feature flag
    */
   toggleFeatureFlag: adminProcedure
-    .input(z.object({
-      name: z.string(),
-      enabled: z.boolean(),
-    }))
+    .input(
+      z.object({
+        name: z.string(),
+        enabled: z.boolean(),
+      })
+    )
     .mutation(async ({ input }) => {
       // In production, update feature flag in database
-      console.log(`🚩 Feature flag ${input.name} set to ${input.enabled}`);
 
       return {
         success: true,

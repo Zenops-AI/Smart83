@@ -1,27 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 export interface OutboxIntent {
   id: string;
-  type: 'APPLY' | 'DISMISS' | 'PROFILE_UPDATE' | 'DOCUMENT_UPLOAD';
+  type: "APPLY" | "DISMISS" | "PROFILE_UPDATE" | "DOCUMENT_UPLOAD";
   jobId?: string;
   data: Record<string, unknown>;
   timestamp: number;
-  status: 'pending' | 'syncing' | 'synced' | 'failed';
+  status: "pending" | "syncing" | "synced" | "failed";
   retries: number;
 }
 
 /**
  * Smart83 Outbox Pattern Hook
- * 
+ *
  * Implements offline-first, local-first transaction queuing.
- * 
+ *
  * Architecture:
  * - User swipes → Intent captured locally (optimistic UI)
  * - Intent stored in IndexedDB (Web) or SQLite (Mobile)
  * - Background sync attempts to flush queue
  * - On failure: queue persists, retries on reconnect
  * - On success: intent marked as synced, UI confirms
- * 
+ *
  * Performance targets:
  * - Swipe to local capture: < 50ms
  * - Sync attempt: < 1s (non-blocking)
@@ -32,7 +32,9 @@ export function useOutboxPattern(
   maxRetries = 3
 ) {
   const [queue, setQueue] = useState<OutboxIntent[]>([]);
-  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'error'>('idle');
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">(
+    "idle"
+  );
   const syncIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const dbRef = useRef<IDBDatabase | null>(null);
 
@@ -40,7 +42,7 @@ export function useOutboxPattern(
   useEffect(() => {
     const initDB = async () => {
       return new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('Smart83', 1);
+        const request = indexedDB.open("Smart83", 1);
 
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
@@ -48,10 +50,10 @@ export function useOutboxPattern(
           resolve();
         };
 
-        request.onupgradeneeded = (event) => {
+        request.onupgradeneeded = event => {
           const db = (event.target as IDBOpenDBRequest).result;
-          if (!db.objectStoreNames.contains('outbox')) {
-            db.createObjectStore('outbox', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains("outbox")) {
+            db.createObjectStore("outbox", { keyPath: "id" });
           }
         };
       });
@@ -71,8 +73,8 @@ export function useOutboxPattern(
     if (!dbRef.current) return;
 
     return new Promise<void>((resolve, reject) => {
-      const tx = dbRef.current!.transaction('outbox', 'readwrite');
-      const store = tx.objectStore('outbox');
+      const tx = dbRef.current!.transaction("outbox", "readwrite");
+      const store = tx.objectStore("outbox");
       const request = store.add(intent);
 
       request.onerror = () => reject(request.error);
@@ -85,8 +87,8 @@ export function useOutboxPattern(
     if (!dbRef.current) return [];
 
     return new Promise<OutboxIntent[]>((resolve, reject) => {
-      const tx = dbRef.current!.transaction('outbox', 'readonly');
-      const store = tx.objectStore('outbox');
+      const tx = dbRef.current!.transaction("outbox", "readonly");
+      const store = tx.objectStore("outbox");
       const request = store.getAll();
 
       request.onerror = () => reject(request.error);
@@ -97,14 +99,14 @@ export function useOutboxPattern(
   // Update intent status in IndexedDB
   const updateIntentStatus = async (
     intentId: string,
-    status: OutboxIntent['status'],
+    status: OutboxIntent["status"],
     retries?: number
   ) => {
     if (!dbRef.current) return;
 
     return new Promise<void>((resolve, reject) => {
-      const tx = dbRef.current!.transaction('outbox', 'readwrite');
-      const store = tx.objectStore('outbox');
+      const tx = dbRef.current!.transaction("outbox", "readwrite");
+      const store = tx.objectStore("outbox");
       const getRequest = store.get(intentId);
 
       getRequest.onsuccess = () => {
@@ -129,8 +131,8 @@ export function useOutboxPattern(
     if (!dbRef.current) return;
 
     return new Promise<void>((resolve, reject) => {
-      const tx = dbRef.current!.transaction('outbox', 'readwrite');
-      const store = tx.objectStore('outbox');
+      const tx = dbRef.current!.transaction("outbox", "readwrite");
+      const store = tx.objectStore("outbox");
       const request = store.delete(intentId);
 
       request.onerror = () => reject(request.error);
@@ -139,17 +141,19 @@ export function useOutboxPattern(
   };
 
   // Queue a new intent (optimistic UI)
-  const queueIntent = async (intent: Omit<OutboxIntent, 'id' | 'timestamp' | 'status' | 'retries'>) => {
+  const queueIntent = async (
+    intent: Omit<OutboxIntent, "id" | "timestamp" | "status" | "retries">
+  ) => {
     const newIntent: OutboxIntent = {
       ...intent,
       id: `${intent.type}-${Date.now()}-${Math.random()}`,
       timestamp: Date.now(),
-      status: 'pending',
+      status: "pending",
       retries: 0,
     };
 
     // Optimistic update
-    setQueue((prev) => [...prev, newIntent]);
+    setQueue(prev => [...prev, newIntent]);
 
     // Persist to IndexedDB
     await persistIntent(newIntent);
@@ -161,43 +165,43 @@ export function useOutboxPattern(
   const syncQueue = async () => {
     if (!onSync || queue.length === 0) return;
 
-    setSyncStatus('syncing');
+    setSyncStatus("syncing");
 
     for (const intent of queue) {
-      if (intent.status === 'synced') continue;
+      if (intent.status === "synced") continue;
 
       try {
-        await updateIntentStatus(intent.id, 'syncing');
+        await updateIntentStatus(intent.id, "syncing");
 
         // Call the sync handler
         await onSync(intent);
 
         // Mark as synced
-        await updateIntentStatus(intent.id, 'synced');
+        await updateIntentStatus(intent.id, "synced");
         await removeIntent(intent.id);
 
         // Update local queue
-        setQueue((prev) =>
-          prev.map((i) =>
-            i.id === intent.id ? { ...i, status: 'synced' } : i
-          )
+        setQueue(prev =>
+          prev.map(i => (i.id === intent.id ? { ...i, status: "synced" } : i))
         );
       } catch (error) {
         const newRetries = intent.retries + 1;
 
         if (newRetries >= maxRetries) {
           // Max retries exceeded
-          await updateIntentStatus(intent.id, 'failed', newRetries);
-          setQueue((prev) =>
-            prev.map((i) =>
-              i.id === intent.id ? { ...i, status: 'failed', retries: newRetries } : i
+          await updateIntentStatus(intent.id, "failed", newRetries);
+          setQueue(prev =>
+            prev.map(i =>
+              i.id === intent.id
+                ? { ...i, status: "failed", retries: newRetries }
+                : i
             )
           );
         } else {
           // Retry later
-          await updateIntentStatus(intent.id, 'pending', newRetries);
-          setQueue((prev) =>
-            prev.map((i) =>
+          await updateIntentStatus(intent.id, "pending", newRetries);
+          setQueue(prev =>
+            prev.map(i =>
               i.id === intent.id ? { ...i, retries: newRetries } : i
             )
           );
@@ -205,13 +209,13 @@ export function useOutboxPattern(
       }
     }
 
-    setSyncStatus('idle');
+    setSyncStatus("idle");
   };
 
   // Auto-sync on interval
   useEffect(() => {
     // Load persisted intents on mount
-    loadPersistedIntents().then((intents) => {
+    loadPersistedIntents().then(intents => {
       setQueue(intents);
     });
 
@@ -237,7 +241,7 @@ export function useOutboxPattern(
     syncStatus,
     queueIntent,
     manualSync,
-    pendingCount: queue.filter((i) => i.status === 'pending').length,
-    failedCount: queue.filter((i) => i.status === 'failed').length,
+    pendingCount: queue.filter(i => i.status === "pending").length,
+    failedCount: queue.filter(i => i.status === "failed").length,
   };
 }

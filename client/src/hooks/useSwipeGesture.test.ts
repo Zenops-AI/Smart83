@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { useSwipeGesture } from './useSwipeGesture';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook, act } from "@testing-library/react";
+import { useSwipeGesture } from "./useSwipeGesture";
 
-describe('useSwipeGesture Hook', () => {
+describe("useSwipeGesture Hook", () => {
   let handlers: {
     onSwipeLeft: ReturnType<typeof vi.fn>;
     onSwipeRight: ReturnType<typeof vi.fn>;
@@ -17,18 +17,18 @@ describe('useSwipeGesture Hook', () => {
     };
   });
 
-  it('should initialize with default state', () => {
+  it("should initialize with default state", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     expect(result.current.swipeState).toEqual({
       x: 0,
       y: 0,
       isDragging: false,
-      direction: 'none',
+      direction: "none",
     });
   });
 
-  it('should set isDragging to true on touch start', () => {
+  it("should set isDragging to true on touch start", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const mockEvent = {
@@ -42,7 +42,7 @@ describe('useSwipeGesture Hook', () => {
     expect(result.current.swipeState.isDragging).toBe(true);
   });
 
-  it('should calculate swipe offset on touch move', () => {
+  it("should calculate swipe offset on touch move", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const startEvent = {
@@ -60,10 +60,10 @@ describe('useSwipeGesture Hook', () => {
     });
 
     expect(result.current.swipeState.isDragging).toBe(true);
-    expect(result.current.swipeState.direction).toBe('right');
+    expect(result.current.swipeState.direction).toBe("right");
   });
 
-  it('should detect left swipe', () => {
+  it("should detect left swipe", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const startEvent = {
@@ -80,10 +80,10 @@ describe('useSwipeGesture Hook', () => {
       result.current.handlers.onTouchMove(moveEvent);
     });
 
-    expect(result.current.swipeState.direction).toBe('left');
+    expect(result.current.swipeState.direction).toBe("left");
   });
 
-  it('should trigger onSwipeRight when swiping right beyond threshold', () => {
+  it("should trigger onSwipeRight when swiping right beyond threshold", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const startEvent = {
@@ -106,7 +106,7 @@ describe('useSwipeGesture Hook', () => {
     expect(handlers.onSwipeRight).toHaveBeenCalled();
   });
 
-  it('should trigger onSwipeLeft when swiping left beyond threshold', () => {
+  it("should trigger onSwipeLeft when swiping left beyond threshold", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const startEvent = {
@@ -129,7 +129,7 @@ describe('useSwipeGesture Hook', () => {
     expect(handlers.onSwipeLeft).toHaveBeenCalled();
   });
 
-  it('should reset state after touch end', () => {
+  it("should reset state after touch end", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const startEvent = {
@@ -147,11 +147,11 @@ describe('useSwipeGesture Hook', () => {
       x: 0,
       y: 0,
       isDragging: false,
-      direction: 'none',
+      direction: "none",
     });
   });
 
-  it('should not trigger swipe if movement is below threshold', () => {
+  it("should not trigger swipe if movement is below threshold", () => {
     const { result } = renderHook(() => useSwipeGesture(handlers));
 
     const startEvent = {

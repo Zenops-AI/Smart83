@@ -1,13 +1,20 @@
-import { Lock, Eye, EyeOff, Shield, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
-import { useState } from 'react';
-import { toast } from 'sonner';
+import {
+  Lock,
+  Eye,
+  EyeOff,
+  Shield,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { useState } from "react";
+import { toast } from "sonner";
 
 /**
  * Security & Privacy Settings Page
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Clear, official language
  * - Trust-focused messaging
@@ -23,8 +30,8 @@ export default function SecurityPrivacy() {
     setTwoFactorEnabled(!twoFactorEnabled);
     toast.success(
       twoFactorEnabled
-        ? 'Two-factor authentication disabled'
-        : 'Two-factor authentication enabled'
+        ? "Two-factor authentication disabled"
+        : "Two-factor authentication enabled"
     );
   };
 
@@ -32,13 +39,13 @@ export default function SecurityPrivacy() {
     setDataSharing(!dataSharing);
     toast.success(
       dataSharing
-        ? 'Data sharing preferences updated'
-        : 'Data sharing preferences updated'
+        ? "Data sharing preferences updated"
+        : "Data sharing preferences updated"
     );
   };
 
   const handleRevokeSession = (sessionId: string) => {
-    toast.success('Session revoked successfully');
+    toast.success("Session revoked successfully");
   };
 
   return (
@@ -76,7 +83,9 @@ export default function SecurityPrivacy() {
               {/* Password */}
               <div className="flex items-center justify-between py-4 border-b border-border last:border-0">
                 <div>
-                  <p className="font-sans font-medium text-foreground">Password</p>
+                  <p className="font-sans font-medium text-foreground">
+                    Password
+                  </p>
                   <p className="text-sm text-muted-foreground">
                     Last changed 3 months ago
                   </p>
@@ -180,7 +189,8 @@ export default function SecurityPrivacy() {
                 POPIA Compliance
               </h2>
               <p className="text-sm text-muted-foreground">
-                Your data is protected under the Protection of Personal Information Act (POPIA)
+                Your data is protected under the Protection of Personal
+                Information Act (POPIA)
               </p>
             </div>
 
@@ -192,7 +202,9 @@ export default function SecurityPrivacy() {
                     Your Data is Protected
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Smart83 complies with POPIA and international data protection standards. Your personal information is encrypted and stored securely.
+                    Smart83 complies with POPIA and international data
+                    protection standards. Your personal information is encrypted
+                    and stored securely.
                   </p>
                   <Button variant="link" size="sm" className="mt-2 p-0">
                     Read our Privacy Policy →
@@ -225,7 +237,9 @@ export default function SecurityPrivacy() {
                   </p>
                   <div className="flex items-center gap-2 mt-2">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
-                    <span className="text-xs font-sans text-green-600">Current device</span>
+                    <span className="text-xs font-sans text-green-600">
+                      Current device
+                    </span>
                   </div>
                 </div>
               </div>
@@ -245,7 +259,7 @@ export default function SecurityPrivacy() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleRevokeSession('safari-iphone')}
+                      onClick={() => handleRevokeSession("safari-iphone")}
                     >
                       Revoke
                     </Button>
@@ -263,7 +277,7 @@ export default function SecurityPrivacy() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleRevokeSession('firefox-windows')}
+                      onClick={() => handleRevokeSession("firefox-windows")}
                     >
                       Revoke
                     </Button>
@@ -303,7 +317,8 @@ export default function SecurityPrivacy() {
                     Delete Account
                   </p>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Permanently delete your account and all associated data. This action cannot be undone.
+                    Permanently delete your account and all associated data.
+                    This action cannot be undone.
                   </p>
                   <Button variant="destructive" size="sm">
                     Delete Account

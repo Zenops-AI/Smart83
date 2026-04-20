@@ -1,7 +1,7 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ExternalLink, CheckCircle2, Shield, Calendar } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ExternalLink, CheckCircle2, Shield, Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 interface JobDetailsModalProps {
   job: any | null;
@@ -13,7 +13,7 @@ interface JobDetailsModalProps {
 
 /**
  * Job Details Modal Component
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Full job information display
  * - Clear call-to-action buttons
@@ -50,7 +50,7 @@ export function JobDetailsModal({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
           >
             {/* Header */}
             <div className="flex items-start justify-between p-6 border-b border-border">
@@ -91,7 +91,7 @@ export function JobDetailsModal({
                     Salary
                   </p>
                   <p className="text-sm font-serif font-bold text-primary mt-1">
-                    {job.salary || 'Not specified'}
+                    {job.salary || "Not specified"}
                   </p>
                 </div>
 
@@ -102,7 +102,9 @@ export function JobDetailsModal({
                     </p>
                     <p className="text-sm text-foreground font-sans mt-1 flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
-                      {new Date(job.applicationDeadline).toLocaleDateString('en-ZA')}
+                      {new Date(job.applicationDeadline).toLocaleDateString(
+                        "en-ZA"
+                      )}
                     </p>
                   </div>
                 )}
@@ -174,8 +176,7 @@ export function JobDetailsModal({
                 <p>Source: {job.source}</p>
                 {job.postedAt && (
                   <p>
-                    Posted:{' '}
-                    {new Date(job.postedAt).toLocaleDateString('en-ZA')}
+                    Posted: {new Date(job.postedAt).toLocaleDateString("en-ZA")}
                   </p>
                 )}
               </div>

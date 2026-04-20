@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useAuth } from '@/_core/hooks/useAuth';
-import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard,
   Briefcase,
@@ -13,31 +13,66 @@ import {
   Menu,
   X,
   ChevronRight,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  currentPage?: 'dashboard' | 'discover' | 'applications' | 'documents' | 'messages' | 'analytics' | 'settings';
+  currentPage?:
+    | "dashboard"
+    | "discover"
+    | "applications"
+    | "documents"
+    | "messages"
+    | "analytics"
+    | "settings";
 }
 
 /**
  * DashboardLayout Component - Main layout with sidebar navigation and AUTOMAIK branding
  */
-export function DashboardLayout({ children, currentPage = 'dashboard' }: DashboardLayoutProps) {
+export function DashboardLayout({
+  children,
+  currentPage = "dashboard",
+}: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const [, navigate] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigationItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
-    { id: 'discover', label: 'Discover Jobs', icon: Briefcase, href: '/discover' },
-    { id: 'applications', label: 'Applications', icon: FileText, href: '/applications' },
-    { id: 'documents', label: 'Documents', icon: FileText, href: '/documents' },
-    { id: 'messages', label: 'Messages', icon: MessageSquare, href: '/messages' },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/analytics' },
-    { id: 'settings', label: 'Settings', icon: Settings, href: '/settings' },
+    {
+      id: "dashboard",
+      label: "Dashboard",
+      icon: LayoutDashboard,
+      href: "/dashboard",
+    },
+    {
+      id: "discover",
+      label: "Discover Jobs",
+      icon: Briefcase,
+      href: "/discover",
+    },
+    {
+      id: "applications",
+      label: "Applications",
+      icon: FileText,
+      href: "/applications",
+    },
+    { id: "documents", label: "Documents", icon: FileText, href: "/documents" },
+    {
+      id: "messages",
+      label: "Messages",
+      icon: MessageSquare,
+      href: "/messages",
+    },
+    {
+      id: "analytics",
+      label: "Analytics",
+      icon: BarChart3,
+      href: "/analytics",
+    },
+    { id: "settings", label: "Settings", icon: Settings, href: "/settings" },
   ];
 
   const handleNavigate = (href: string) => {
@@ -47,7 +82,7 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
 
   const handleLogout = async () => {
     await logout();
-    navigate('/');
+    navigate("/");
   };
 
   return (
@@ -65,7 +100,9 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
               <span className="text-sidebar font-bold text-lg">AM</span>
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gradient-rich-gold">AUTOMAIK</h1>
+              <h1 className="text-lg font-bold text-gradient-rich-gold">
+                AUTOMAIK
+              </h1>
               <p className="text-xs text-amber-100/70">Smart Job Discovery</p>
             </div>
           </div>
@@ -73,7 +110,7 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-4 space-y-2">
-          {navigationItems.map((item) => {
+          {navigationItems.map(item => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
@@ -83,8 +120,8 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
                 whileHover={{ x: 4 }}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                   isActive
-                    ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-sidebar shadow-lg shadow-amber-500/40 font-semibold'
-                    : 'text-amber-50 hover:bg-accent/15'
+                    ? "bg-gradient-to-r from-amber-500 to-yellow-500 text-sidebar shadow-lg shadow-amber-500/40 font-semibold"
+                    : "text-amber-50 hover:bg-accent/15"
                 }`}
               >
                 <Icon size={20} />
@@ -98,8 +135,12 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
         {/* User Section */}
         <div className="border-t border-sidebar-border p-4 space-y-3">
           <div className="px-4 py-3 rounded-lg bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/40">
-            <p className="text-xs text-amber-200 uppercase font-semibold">Logged in as</p>
-            <p className="text-sm font-semibold text-amber-50 truncate">{user?.name || 'User'}</p>
+            <p className="text-xs text-amber-200 uppercase font-semibold">
+              Logged in as
+            </p>
+            <p className="text-sm font-semibold text-amber-50 truncate">
+              {user?.name || "User"}
+            </p>
             <p className="text-xs text-amber-100/60 truncate">{user?.email}</p>
           </div>
           <Button
@@ -120,7 +161,9 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
           <div className="w-8 h-8 bg-gradient-to-br from-yellow-400 via-amber-400 to-amber-600 rounded flex items-center justify-center shadow-lg shadow-amber-500/40">
             <span className="text-sidebar font-bold text-sm">AM</span>
           </div>
-          <span className="font-bold text-gradient-rich-gold text-sm">AUTOMAIK</span>
+          <span className="font-bold text-gradient-rich-gold text-sm">
+            AUTOMAIK
+          </span>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -140,7 +183,7 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
             className="md:hidden fixed top-16 left-0 right-0 bg-sidebar border-b border-sidebar-border z-40 max-h-96 overflow-y-auto"
           >
             <nav className="p-4 space-y-2">
-              {navigationItems.map((item) => {
+              {navigationItems.map(item => {
                 const Icon = item.icon;
                 const isActive = currentPage === item.id;
                 return (
@@ -149,8 +192,8 @@ export function DashboardLayout({ children, currentPage = 'dashboard' }: Dashboa
                     onClick={() => handleNavigate(item.href)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                       isActive
-                        ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-sidebar font-semibold'
-                        : 'text-amber-50 hover:bg-accent/15'
+                        ? "bg-gradient-to-r from-amber-500 to-yellow-500 text-sidebar font-semibold"
+                        : "text-amber-50 hover:bg-accent/15"
                     }`}
                   >
                     <Icon size={20} />

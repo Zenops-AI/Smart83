@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
-import type { JobFilters } from '@/hooks/useJobFilters';
+import React, { useState } from "react";
+import { ChevronDown, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
+import type { JobFilters } from "@/hooks/useJobFilters";
 
 interface JobFilterPanelProps {
   filters: JobFilters;
@@ -22,23 +22,23 @@ interface JobFilterPanelProps {
 
 // South African provinces
 const SA_PROVINCES = [
-  'Eastern Cape',
-  'Free State',
-  'Gauteng',
-  'KwaZulu-Natal',
-  'Limpopo',
-  'Mpumalanga',
-  'Northern Cape',
-  'North West',
-  'Western Cape',
+  "Eastern Cape",
+  "Free State",
+  "Gauteng",
+  "KwaZulu-Natal",
+  "Limpopo",
+  "Mpumalanga",
+  "Northern Cape",
+  "North West",
+  "Western Cape",
 ];
 
 const EMPLOYMENT_TYPES = [
-  'FULLTIME',
-  'PARTTIME',
-  'CONTRACT',
-  'TEMPORARY',
-  'FREELANCE',
+  "FULLTIME",
+  "PARTTIME",
+  "CONTRACT",
+  "TEMPORARY",
+  "FREELANCE",
 ];
 
 export function JobFilterPanel({
@@ -54,7 +54,9 @@ export function JobFilterPanel({
   onSearchChange,
   onReset,
 }: JobFilterPanelProps) {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, boolean>
+  >({
     location: true,
     salary: true,
     employment: false,
@@ -62,7 +64,7 @@ export function JobFilterPanel({
   });
 
   const toggleSection = (section: string) => {
-    setExpandedSections((prev) => ({
+    setExpandedSections(prev => ({
       ...prev,
       [section]: !prev[section],
     }));
@@ -95,8 +97,8 @@ export function JobFilterPanel({
         <Input
           type="text"
           placeholder="Job title, skills..."
-          value={filters.searchQuery || ''}
-          onChange={(e) => onSearchChange(e.target.value)}
+          value={filters.searchQuery || ""}
+          onChange={e => onSearchChange(e.target.value)}
           className="bg-background border-accent/20 text-foreground placeholder:text-foreground/50"
         />
       </div>
@@ -104,19 +106,22 @@ export function JobFilterPanel({
       {/* Location Filter */}
       <div className="space-y-2 border-t border-accent/20 pt-4">
         <button
-          onClick={() => toggleSection('location')}
+          onClick={() => toggleSection("location")}
           className="flex items-center justify-between w-full text-sm font-medium text-foreground hover:text-accent transition-colors"
         >
           <span>Location</span>
           <ChevronDown
             size={16}
-            className={`transition-transform ${expandedSections.location ? 'rotate-180' : ''}`}
+            className={`transition-transform ${expandedSections.location ? "rotate-180" : ""}`}
           />
         </button>
         {expandedSections.location && (
           <div className="space-y-2 mt-2">
-            {SA_PROVINCES.map((province) => (
-              <label key={province} className="flex items-center space-x-2 cursor-pointer">
+            {SA_PROVINCES.map(province => (
+              <label
+                key={province}
+                className="flex items-center space-x-2 cursor-pointer"
+              >
                 <Checkbox
                   checked={filters.locations.includes(province)}
                   onCheckedChange={() => onLocationToggle(province)}
@@ -132,13 +137,13 @@ export function JobFilterPanel({
       {/* Salary Range Filter */}
       <div className="space-y-2 border-t border-accent/20 pt-4">
         <button
-          onClick={() => toggleSection('salary')}
+          onClick={() => toggleSection("salary")}
           className="flex items-center justify-between w-full text-sm font-medium text-foreground hover:text-accent transition-colors"
         >
           <span>Salary Range</span>
           <ChevronDown
             size={16}
-            className={`transition-transform ${expandedSections.salary ? 'rotate-180' : ''}`}
+            className={`transition-transform ${expandedSections.salary ? "rotate-180" : ""}`}
           />
         </button>
         {expandedSections.salary && (
@@ -162,19 +167,22 @@ export function JobFilterPanel({
       {/* Employment Type Filter */}
       <div className="space-y-2 border-t border-accent/20 pt-4">
         <button
-          onClick={() => toggleSection('employment')}
+          onClick={() => toggleSection("employment")}
           className="flex items-center justify-between w-full text-sm font-medium text-foreground hover:text-accent transition-colors"
         >
           <span>Employment Type</span>
           <ChevronDown
             size={16}
-            className={`transition-transform ${expandedSections.employment ? 'rotate-180' : ''}`}
+            className={`transition-transform ${expandedSections.employment ? "rotate-180" : ""}`}
           />
         </button>
         {expandedSections.employment && (
           <div className="space-y-2 mt-2">
-            {EMPLOYMENT_TYPES.map((type) => (
-              <label key={type} className="flex items-center space-x-2 cursor-pointer">
+            {EMPLOYMENT_TYPES.map(type => (
+              <label
+                key={type}
+                className="flex items-center space-x-2 cursor-pointer"
+              >
                 <Checkbox
                   checked={(filters.employmentType || []).includes(type)}
                   onCheckedChange={() => onEmploymentTypeToggle(type)}
@@ -192,13 +200,13 @@ export function JobFilterPanel({
       {/* Special Filters */}
       <div className="space-y-2 border-t border-accent/20 pt-4">
         <button
-          onClick={() => toggleSection('special')}
+          onClick={() => toggleSection("special")}
           className="flex items-center justify-between w-full text-sm font-medium text-foreground hover:text-accent transition-colors"
         >
           <span>Special Filters</span>
           <ChevronDown
             size={16}
-            className={`transition-transform ${expandedSections.special ? 'rotate-180' : ''}`}
+            className={`transition-transform ${expandedSections.special ? "rotate-180" : ""}`}
           />
         </button>
         {expandedSections.special && (
@@ -206,18 +214,26 @@ export function JobFilterPanel({
             <label className="flex items-center space-x-2 cursor-pointer">
               <Checkbox
                 checked={filters.remote || false}
-                onCheckedChange={() => onRemoteToggle(!(filters.remote || false))}
+                onCheckedChange={() =>
+                  onRemoteToggle(!(filters.remote || false))
+                }
                 className="border-accent/40 bg-background"
               />
-              <span className="text-sm text-foreground/80">Remote Jobs Only</span>
+              <span className="text-sm text-foreground/80">
+                Remote Jobs Only
+              </span>
             </label>
             <label className="flex items-center space-x-2 cursor-pointer">
               <Checkbox
                 checked={filters.government || false}
-                onCheckedChange={() => onGovernmentToggle(!(filters.government || false))}
+                onCheckedChange={() =>
+                  onGovernmentToggle(!(filters.government || false))
+                }
                 className="border-accent/40 bg-background"
               />
-              <span className="text-sm text-foreground/80">Government Jobs Only</span>
+              <span className="text-sm text-foreground/80">
+                Government Jobs Only
+              </span>
             </label>
           </div>
         )}
@@ -226,10 +242,12 @@ export function JobFilterPanel({
       {/* Active Filter Count */}
       {hasActiveFilters && (
         <div className="text-xs text-accent/70 text-center py-2 bg-accent/5 rounded">
-          {filters.locations.length > 0 && `${filters.locations.length} location(s) • `}
-          {(filters.employmentType?.length ?? 0) > 0 && `${filters.employmentType?.length} type(s) • `}
-          {filters.remote && 'Remote • '}
-          {filters.government && 'Government'}
+          {filters.locations.length > 0 &&
+            `${filters.locations.length} location(s) • `}
+          {(filters.employmentType?.length ?? 0) > 0 &&
+            `${filters.employmentType?.length} type(s) • `}
+          {filters.remote && "Remote • "}
+          {filters.government && "Government"}
         </div>
       )}
     </div>

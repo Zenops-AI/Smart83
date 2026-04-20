@@ -1,12 +1,12 @@
-import axios, { AxiosError } from 'axios';
-import { getFallbackJobs } from './jobDataFallback';
+import axios, { AxiosError } from "axios";
+import { getFallbackJobs } from "./jobDataFallback";
 
 export interface JobSearchParams {
   query?: string;
   location?: string;
   page?: number;
   country?: string;
-  employment_type?: 'FULLTIME' | 'PARTTIME' | 'CONTRACT' | 'TEMPORARY';
+  employment_type?: "FULLTIME" | "PARTTIME" | "CONTRACT" | "TEMPORARY";
   remote?: boolean;
 }
 
@@ -51,7 +51,7 @@ export interface JSearchResponse {
 }
 
 // API key is read at runtime to support dynamic env changes
-const JSEARCH_BASE_URL = 'https://api.jsearch.io/v1/search';
+const JSEARCH_BASE_URL = "https://api.jsearch.io/v1/search";
 
 // Cache for job listings to reduce API calls
 const jobCache = new Map<string, { data: JobListing[]; timestamp: number }>();
@@ -59,9 +59,9 @@ const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
 
 function getCacheKey(params: JobSearchParams): string {
   return JSON.stringify({
-    query: params.query || 'all',
-    location: params.location || 'South Africa',
-    country: params.country || 'ZA',
+    query: params.query || "all",
+    location: params.location || "South Africa",
+    country: params.country || "ZA",
     employment_type: params.employment_type,
     remote: params.remote,
   });
@@ -76,80 +76,61 @@ export async function fetchJobsFromJSearch(
 ): Promise<JobListing[]> {
   const apiKey = process.env.JSEARCH_API_KEY;
   if (!apiKey) {
-    throw new Error('JSEARCH_API_KEY environment variable is not set');
+    throw new Error("JSEARCH_API_KEY environment variable is not set");
   }
 
   const cacheKey = getCacheKey(params);
   const cached = jobCache.get(cacheKey);
 
   if (cached && isCacheValid(cached.timestamp)) {
-    console.log('[JobDataFetcher] Returning cached jobs for:', cacheKey);
     return cached.data;
   }
 
   try {
-    console.log('[JobDataFetcher] Fetching jobs from JSearch API:', {
-      query: params.query,
-      location: params.location,
-      country: params.country,
-    });
-
     const response = await axios.get<JSearchResponse>(JSEARCH_BASE_URL, {
       headers: {
         apikey: apiKey,
       },
       params: {
-        q: params.query || 'jobs',
-        location: params.location || 'South Africa',
+        q: params.query || "jobs",
+        location: params.location || "South Africa",
         page: params.page || 1,
-        country: params.country || 'ZA',
+        country: params.country || "ZA",
         employment_type: params.employment_type,
         remote: params.remote,
       },
       timeout: 30000, // 30 second timeout
     });
 
-    if (response.data.status === 'success' && response.data.data) {
+    if (response.data.status === "success" && response.data.data) {
       const jobs = response.data.data;
-      
+
       // Cache the results
       jobCache.set(cacheKey, {
         data: jobs,
         timestamp: Date.now(),
       });
-
-      console.log(`[JobDataFetcher] Successfully fetched ${jobs.length} jobs`);
       return jobs;
     } else {
-      console.warn('[JobDataFetcher] Unexpected response status:', response.data.status);
       return [];
     }
   } catch (error) {
     const axiosError = error as AxiosError;
-    console.error('[JobDataFetcher] Error fetching jobs:', {
-      status: axiosError.response?.status,
-      message: axiosError.message,
-      data: axiosError.response?.data,
-    });
 
     // Return cached data if available, even if expired
     if (cached) {
-      console.log('[JobDataFetcher] Returning expired cache due to error');
       return cached.data;
     }
 
     // Fallback to local job data when API is unavailable
-    console.log('[JobDataFetcher] JSearch API unavailable, using fallback jobs');
     const fallbackJobs = getFallbackJobs(params.location);
-    console.log('[JobDataFetcher] Got', fallbackJobs.length, 'fallback jobs');
-    
+
     // Cache the fallback data
     jobCache.set(cacheKey, {
       data: fallbackJobs,
       timestamp: Date.now(),
     });
-    console.log('[JobDataFetcher] Cached', fallbackJobs.length, 'fallback jobs');
-    
+
     return fallbackJobs;
   }
 }
@@ -160,14 +141,12 @@ export async function fetchJobsFromJSearch(
 export async function fetchAllSouthAfricanJobs(
   page: number = 1
 ): Promise<JobListing[]> {
-  console.log('[fetchAllSouthAfricanJobs] Fetching jobs for page:', page);
   const jobs = await fetchJobsFromJSearch({
-    query: 'jobs',
-    location: 'South Africa',
-    country: 'ZA',
+    query: "jobs",
+    location: "South Africa",
+    country: "ZA",
     page,
   });
-  console.log('[fetchAllSouthAfricanJobs] Returned', jobs.length, 'jobs');
   return jobs;
 }
 
@@ -180,8 +159,8 @@ export async function searchJobsByTitle(
 ): Promise<JobListing[]> {
   return fetchJobsFromJSearch({
     query: jobTitle,
-    location: location || 'South Africa',
-    country: 'ZA',
+    location: location || "South Africa",
+    country: "ZA",
   });
 }
 
@@ -192,9 +171,9 @@ export async function searchJobsByLocation(
   location: string
 ): Promise<JobListing[]> {
   return fetchJobsFromJSearch({
-    query: 'jobs',
+    query: "jobs",
     location,
-    country: 'ZA',
+    country: "ZA",
   });
 }
 
@@ -203,9 +182,9 @@ export async function searchJobsByLocation(
  */
 export async function searchRemoteJobs(): Promise<JobListing[]> {
   return fetchJobsFromJSearch({
-    query: 'remote jobs',
-    location: 'South Africa',
-    country: 'ZA',
+    query: "remote jobs",
+    location: "South Africa",
+    country: "ZA",
     remote: true,
   });
 }
@@ -215,9 +194,9 @@ export async function searchRemoteJobs(): Promise<JobListing[]> {
  */
 export async function searchGovernmentJobs(): Promise<JobListing[]> {
   return fetchJobsFromJSearch({
-    query: 'government jobs',
-    location: 'South Africa',
-    country: 'ZA',
+    query: "government jobs",
+    location: "South Africa",
+    country: "ZA",
   });
 }
 
@@ -226,7 +205,6 @@ export async function searchGovernmentJobs(): Promise<JobListing[]> {
  */
 export function clearJobCache(): void {
   jobCache.clear();
-  console.log('[JobDataFetcher] Job cache cleared');
 }
 
 /**

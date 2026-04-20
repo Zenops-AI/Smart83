@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { Job } from '@/lib/jobsApi';
+import { useEffect, useState } from "react";
+import type { Job } from "@/lib/jobsApi";
 
 export interface JobFilters {
   locations: string[];
@@ -13,7 +13,7 @@ export interface JobFilters {
 
 /**
  * Smart83 Job Filters Hook
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Persistent filter state (localStorage)
  * - Efficient filtering algorithm (O(n) single pass)
@@ -25,7 +25,7 @@ export function useJobFilters(jobs?: any[]) {
   const [filters, setFilters] = useState<JobFilters>(() => {
     // Load filters from localStorage on mount
     try {
-      const saved = localStorage.getItem('smart83-job-filters');
+      const saved = localStorage.getItem("smart83-job-filters");
       return saved
         ? JSON.parse(saved)
         : {
@@ -35,7 +35,7 @@ export function useJobFilters(jobs?: any[]) {
             employmentType: [],
             remote: false,
             government: false,
-            searchQuery: '',
+            searchQuery: "",
           };
     } catch {
       return {
@@ -45,45 +45,47 @@ export function useJobFilters(jobs?: any[]) {
         employmentType: [],
         remote: false,
         government: false,
-        searchQuery: '',
+        searchQuery: "",
       };
     }
   });
 
   // Persist filters to localStorage
   useEffect(() => {
-    localStorage.setItem('smart83-job-filters', JSON.stringify(filters));
+    localStorage.setItem("smart83-job-filters", JSON.stringify(filters));
   }, [filters]);
 
   // Extract unique locations from jobs
   const availableLocations = Array.from(
-    new Set(jobList.map((job) => job.location))
+    new Set(jobList.map(job => job.location))
   ).sort();
 
   // Extract salary range from jobs
   const salaryRanges = jobList
-    .map((job) => {
+    .map(job => {
       const match = job.salary.match(/R?\s*([\d,]+)\s*-\s*R?\s*([\d,]+)/);
       if (match) {
         return {
-          min: parseInt(match[1].replace(/,/g, ''), 10),
-          max: parseInt(match[2].replace(/,/g, ''), 10),
+          min: parseInt(match[1].replace(/,/g, ""), 10),
+          max: parseInt(match[2].replace(/,/g, ""), 10),
         };
       }
       return null;
     })
-    .filter((range) => range !== null) as Array<{ min: number; max: number }>;
+    .filter(range => range !== null) as Array<{ min: number; max: number }>;
 
-  const minSalary = Math.min(...salaryRanges.map((r) => r.min), 0);
-  const maxSalary = Math.max(...salaryRanges.map((r) => r.max), 1000000);
+  const minSalary = Math.min(...salaryRanges.map(r => r.min), 0);
+  const maxSalary = Math.max(...salaryRanges.map(r => r.max), 1000000);
 
   // Parse salary from job string
-  const parseSalary = (salaryStr: string): { min: number; max: number } | null => {
+  const parseSalary = (
+    salaryStr: string
+  ): { min: number; max: number } | null => {
     const match = salaryStr.match(/R?\s*([\d,]+)\s*-\s*R?\s*([\d,]+)/);
     if (match) {
       return {
-        min: parseInt(match[1].replace(/,/g, ''), 10),
-        max: parseInt(match[2].replace(/,/g, ''), 10),
+        min: parseInt(match[1].replace(/,/g, ""), 10),
+        max: parseInt(match[2].replace(/,/g, ""), 10),
       };
     }
     return null;
@@ -92,7 +94,10 @@ export function useJobFilters(jobs?: any[]) {
   // Filter jobs based on current filters
   const filteredJobs = jobList.filter((job: any) => {
     // Location filter
-    if (filters.locations.length > 0 && !filters.locations.includes(job.location)) {
+    if (
+      filters.locations.length > 0 &&
+      !filters.locations.includes(job.location)
+    ) {
       return false;
     }
 
@@ -114,17 +119,17 @@ export function useJobFilters(jobs?: any[]) {
 
   // Update location filter
   const toggleLocation = (location: string) => {
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       locations: prev.locations.includes(location)
-        ? prev.locations.filter((l) => l !== location)
+        ? prev.locations.filter(l => l !== location)
         : [...prev.locations, location],
     }));
   };
 
   // Update salary range filter
   const setSalaryRange = (min: number, max: number) => {
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       salaryMin: min,
       salaryMax: max,
@@ -133,17 +138,17 @@ export function useJobFilters(jobs?: any[]) {
 
   // Update employment type filter
   const toggleEmploymentType = (type: string) => {
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       employmentType: (prev.employmentType || []).includes(type)
-        ? (prev.employmentType || []).filter((t) => t !== type)
+        ? (prev.employmentType || []).filter(t => t !== type)
         : [...(prev.employmentType || []), type],
     }));
   };
 
   // Update remote filter
   const setRemote = (remote: boolean) => {
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       remote,
     }));
@@ -151,7 +156,7 @@ export function useJobFilters(jobs?: any[]) {
 
   // Update government filter
   const setGovernment = (government: boolean) => {
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       government,
     }));
@@ -159,7 +164,7 @@ export function useJobFilters(jobs?: any[]) {
 
   // Update search query
   const setSearchQuery = (query: string) => {
-    setFilters((prev) => ({
+    setFilters(prev => ({
       ...prev,
       searchQuery: query,
     }));
@@ -174,7 +179,7 @@ export function useJobFilters(jobs?: any[]) {
       employmentType: [],
       remote: false,
       government: false,
-      searchQuery: '',
+      searchQuery: "",
     });
   };
 
@@ -202,6 +207,7 @@ export function useJobFilters(jobs?: any[]) {
     setSearchQuery,
     resetFilters,
     hasActiveFilters,
-    filterCount: filters.locations.length + (filters.employmentType?.length ?? 0),
+    filterCount:
+      filters.locations.length + (filters.employmentType?.length ?? 0),
   };
 }

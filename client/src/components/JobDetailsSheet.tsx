@@ -1,8 +1,13 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { MapPin, DollarSign, Briefcase, X } from 'lucide-react';
-import { motion } from 'framer-motion';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { MapPin, DollarSign, Briefcase, X } from "lucide-react";
+import { motion } from "framer-motion";
 
 export interface JobDetailsSheetProps {
   job: {
@@ -23,7 +28,12 @@ export interface JobDetailsSheetProps {
 /**
  * JobDetailsSheet Component - Displays full job details in a modal sheet
  */
-export function JobDetailsSheet({ job, isOpen, onClose, onApply }: JobDetailsSheetProps) {
+export function JobDetailsSheet({
+  job,
+  isOpen,
+  onClose,
+  onApply,
+}: JobDetailsSheetProps) {
   const requirements = Array.isArray(job.requirements) ? job.requirements : [];
 
   return (
@@ -61,7 +71,9 @@ export function JobDetailsSheet({ job, isOpen, onClose, onApply }: JobDetailsShe
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <MapPin size={16} className="text-blue-600" />
-                  <p className="text-xs font-semibold text-gray-600 uppercase">Location</p>
+                  <p className="text-xs font-semibold text-gray-600 uppercase">
+                    Location
+                  </p>
                 </div>
                 <p className="text-sm text-gray-900">{job.location}</p>
               </div>
@@ -70,9 +82,13 @@ export function JobDetailsSheet({ job, isOpen, onClose, onApply }: JobDetailsShe
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <DollarSign size={16} className="text-green-600" />
-                  <p className="text-xs font-semibold text-gray-600 uppercase">Salary</p>
+                  <p className="text-xs font-semibold text-gray-600 uppercase">
+                    Salary
+                  </p>
                 </div>
-                <p className="text-sm font-semibold text-gray-900">{job.salary}</p>
+                <p className="text-sm font-semibold text-gray-900">
+                  {job.salary}
+                </p>
               </div>
             )}
           </div>
@@ -83,7 +99,9 @@ export function JobDetailsSheet({ job, isOpen, onClose, onApply }: JobDetailsShe
               <p className="text-xs font-semibold text-gray-600 uppercase mb-2">
                 Description
               </p>
-              <p className="text-sm text-gray-700 leading-relaxed">{job.description}</p>
+              <p className="text-sm text-gray-700 leading-relaxed">
+                {job.description}
+              </p>
             </div>
           )}
 
@@ -92,7 +110,9 @@ export function JobDetailsSheet({ job, isOpen, onClose, onApply }: JobDetailsShe
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <Briefcase size={16} className="text-gray-600" />
-                <p className="text-xs font-semibold text-gray-600 uppercase">Requirements</p>
+                <p className="text-xs font-semibold text-gray-600 uppercase">
+                  Requirements
+                </p>
               </div>
               <ul className="space-y-2">
                 {(requirements as string[]).map((req: string, idx: number) => (
@@ -107,11 +127,7 @@ export function JobDetailsSheet({ job, isOpen, onClose, onApply }: JobDetailsShe
 
           {/* Action Buttons */}
           <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <Button
-              variant="outline"
-              onClick={onClose}
-              className="flex-1"
-            >
+            <Button variant="outline" onClick={onClose} className="flex-1">
               Close
             </Button>
             <Button

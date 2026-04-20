@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Application Intent Types
  */
-export type IntentType = 'APPLY' | 'DISMISS' | 'SAVE' | 'UNSAVE';
+export type IntentType = "APPLY" | "DISMISS" | "SAVE" | "UNSAVE";
 
 /**
  * Outbox Entry - Immutable record of user intent
@@ -21,7 +21,7 @@ export interface OutboxEntry {
 
 /**
  * Outbox Hook - Implements the Outbox Pattern for offline-first sync
- * 
+ *
  * The Outbox Pattern ensures reliable intent capture and background synchronization:
  * 1. User action (APPLY/DISMISS) is immediately recorded locally
  * 2. UI updates optimistically (card removed, counter updated)
@@ -34,7 +34,9 @@ export interface OutboxEntry {
 export function useOutbox() {
   const [entries, setEntries] = useState<OutboxEntry[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'error'>('idle');
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">(
+    "idle"
+  );
   const dbRef = useRef<IDBDatabase | null>(null);
   const syncIntervalRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
@@ -42,38 +44,40 @@ export function useOutbox() {
   useEffect(() => {
     const initDB = async () => {
       return new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('Smart83', 1);
+        const request = indexedDB.open("Smart83", 1);
 
         request.onerror = () => reject(request.error);
         request.onsuccess = () => resolve(request.result);
 
-        request.onupgradeneeded = (event) => {
+        request.onupgradeneeded = event => {
           const target = event.target as IDBOpenDBRequest;
           const db = target.result;
 
           // Create outbox store
-          if (!db.objectStoreNames.contains('outbox')) {
-            const store = db.createObjectStore('outbox', { keyPath: 'id' });
-            store.createIndex('synced', 'synced', { unique: false });
-            store.createIndex('timestamp', 'timestamp', { unique: false });
+          if (!db.objectStoreNames.contains("outbox")) {
+            const store = db.createObjectStore("outbox", { keyPath: "id" });
+            store.createIndex("synced", "synced", { unique: false });
+            store.createIndex("timestamp", "timestamp", { unique: false });
           }
 
           // Create applications store (for tracking submitted applications)
-          if (!db.objectStoreNames.contains('applications')) {
-            const store = db.createObjectStore('applications', { keyPath: 'id' });
-            store.createIndex('jobId', 'jobId', { unique: false });
-            store.createIndex('status', 'status', { unique: false });
+          if (!db.objectStoreNames.contains("applications")) {
+            const store = db.createObjectStore("applications", {
+              keyPath: "id",
+            });
+            store.createIndex("jobId", "jobId", { unique: false });
+            store.createIndex("status", "status", { unique: false });
           }
         };
       });
     };
 
     initDB()
-      .then((db) => {
+      .then(db => {
         dbRef.current = db;
         loadEntries();
       })
-      .catch((error) => console.error('Failed to initialize IndexedDB:', error));
+      .catch(error => console.error("Failed to initialize IndexedDB:", error));
 
     return () => {
       if (dbRef.current) {
@@ -86,9 +90,9 @@ export function useOutbox() {
   const loadEntries = async () => {
     if (!dbRef.current) return;
 
-    return new Promise<void>((resolve) => {
-      const transaction = dbRef.current!.transaction(['outbox'], 'readonly');
-      const store = transaction.objectStore('outbox');
+    return new Promise<void>(resolve => {
+      const transaction = dbRef.current!.transaction(["outbox"], "readonly");
+      const store = transaction.objectStore("outbox");
       const request = store.getAll();
 
       request.onsuccess = () => {
@@ -97,14 +101,17 @@ export function useOutbox() {
       };
 
       request.onerror = () => {
-        console.error('Failed to load outbox entries');
         resolve();
       };
     });
   };
 
   // Add entry to outbox
-  const addEntry = async (type: IntentType, jobId: string, metadata?: Record<string, any>) => {
+  const addEntry = async (
+    type: IntentType,
+    jobId: string,
+    metadata?: Record<string, any>
+  ) => {
     if (!dbRef.current) return;
 
     const entry: OutboxEntry = {
@@ -117,18 +124,17 @@ export function useOutbox() {
       metadata,
     };
 
-    return new Promise<void>((resolve) => {
-      const transaction = dbRef.current!.transaction(['outbox'], 'readwrite');
-      const store = transaction.objectStore('outbox');
+    return new Promise<void>(resolve => {
+      const transaction = dbRef.current!.transaction(["outbox"], "readwrite");
+      const store = transaction.objectStore("outbox");
       const request = store.add(entry);
 
       request.onsuccess = () => {
-        setEntries((prev) => [...prev, entry]);
+        setEntries(prev => [...prev, entry]);
         resolve();
       };
 
       request.onerror = () => {
-        console.error('Failed to add outbox entry');
         resolve();
       };
     });
@@ -138,9 +144,9 @@ export function useOutbox() {
   const syncEntry = async (entry: OutboxEntry): Promise<boolean> => {
     try {
       // Simulate backend sync - replace with actual API call
-      const response = await fetch('/api/applications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           jobId: entry.jobId,
           type: entry.type,
@@ -148,7 +154,7 @@ export function useOutbox() {
         }),
       }).catch(() => {
         // Network error - will retry later
-        throw new Error('Network error');
+        throw new Error("Network error");
       });
 
       if (!response || !response.ok) {
@@ -157,15 +163,18 @@ export function useOutbox() {
 
       // Mark as synced
       if (dbRef.current) {
-        return new Promise<boolean>((resolve) => {
-          const transaction = dbRef.current!.transaction(['outbox'], 'readwrite');
-          const store = transaction.objectStore('outbox');
+        return new Promise<boolean>(resolve => {
+          const transaction = dbRef.current!.transaction(
+            ["outbox"],
+            "readwrite"
+          );
+          const store = transaction.objectStore("outbox");
           const updatedEntry = { ...entry, synced: true };
           const request = store.put(updatedEntry);
 
           request.onsuccess = () => {
-            setEntries((prev) =>
-              prev.map((e) => (e.id === entry.id ? updatedEntry : e))
+            setEntries(prev =>
+              prev.map(e => (e.id === entry.id ? updatedEntry : e))
             );
             resolve(true);
           };
@@ -176,13 +185,14 @@ export function useOutbox() {
 
       return true;
     } catch (error) {
-      console.error('Sync error:', error);
-
       // Update sync attempts
       if (dbRef.current) {
-        return new Promise<boolean>((resolve) => {
-          const transaction = dbRef.current!.transaction(['outbox'], 'readwrite');
-          const store = transaction.objectStore('outbox');
+        return new Promise<boolean>(resolve => {
+          const transaction = dbRef.current!.transaction(
+            ["outbox"],
+            "readwrite"
+          );
+          const store = transaction.objectStore("outbox");
           const updatedEntry = {
             ...entry,
             syncAttempts: entry.syncAttempts + 1,
@@ -191,8 +201,8 @@ export function useOutbox() {
           const request = store.put(updatedEntry);
 
           request.onsuccess = () => {
-            setEntries((prev) =>
-              prev.map((e) => (e.id === entry.id ? updatedEntry : e))
+            setEntries(prev =>
+              prev.map(e => (e.id === entry.id ? updatedEntry : e))
             );
             resolve(false);
           };
@@ -210,20 +220,20 @@ export function useOutbox() {
     if (isSyncing) return;
 
     setIsSyncing(true);
-    setSyncStatus('syncing');
+    setSyncStatus("syncing");
 
-    const pendingEntries = entries.filter((e) => !e.synced);
+    const pendingEntries = entries.filter(e => !e.synced);
 
     for (const entry of pendingEntries) {
       // Exponential backoff: wait longer for retries
       const delay = Math.min(1000 * Math.pow(2, entry.syncAttempts), 30000);
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(resolve => setTimeout(resolve, delay));
 
       await syncEntry(entry);
     }
 
     setIsSyncing(false);
-    setSyncStatus('idle');
+    setSyncStatus("idle");
   };
 
   // Setup periodic sync
@@ -235,25 +245,24 @@ export function useOutbox() {
 
     // Also sync on online event
     const handleOnline = () => {
-      console.log('Connection restored - syncing outbox');
       syncAll();
     };
 
-    window.addEventListener('online', handleOnline);
+    window.addEventListener("online", handleOnline);
 
     return () => {
       if (syncIntervalRef.current) {
         clearInterval(syncIntervalRef.current);
       }
-      window.removeEventListener('online', handleOnline);
+      window.removeEventListener("online", handleOnline);
     };
   }, [entries, isSyncing]);
 
   // Get pending count
-  const getPendingCount = () => entries.filter((e) => !e.synced).length;
+  const getPendingCount = () => entries.filter(e => !e.synced).length;
 
   // Get synced count
-  const getSyncedCount = () => entries.filter((e) => e.synced).length;
+  const getSyncedCount = () => entries.filter(e => e.synced).length;
 
   return {
     entries,

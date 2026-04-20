@@ -1,15 +1,20 @@
-import { useState } from 'react';
-import { Upload, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { Upload, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { toast } from "sonner";
 
-export type DocumentState = 'empty' | 'uploading' | 'uploaded' | 'verified' | 'expired';
+export type DocumentState =
+  | "empty"
+  | "uploading"
+  | "uploaded"
+  | "verified"
+  | "expired";
 
 export interface Document {
   id: string;
   name: string;
-  type: 'cv' | 'id' | 'certificate' | 'supporting';
+  type: "cv" | "id" | "certificate" | "supporting";
   state: DocumentState;
   uploadedAt?: Date;
   expiresAt?: Date;
@@ -24,7 +29,7 @@ interface DocumentVaultProps {
 
 /**
  * Smart83 Document Vault Component
- * 
+ *
  * Design Philosophy: Civic Minimalism
  * - Clear document states (Empty, Uploading, Verified, Expired)
  * - Visual progress indicators without spinners
@@ -39,16 +44,18 @@ export function DocumentVault({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Calculate profile completion percentage
-  const verifiedCount = documents.filter((d) => d.state === 'verified').length;
-  const completionPercentage = Math.round((verifiedCount / documents.length) * 100);
+  const verifiedCount = documents.filter(d => d.state === "verified").length;
+  const completionPercentage = Math.round(
+    (verifiedCount / documents.length) * 100
+  );
 
   const getStateIcon = (state: DocumentState) => {
     switch (state) {
-      case 'uploading':
+      case "uploading":
         return <Clock className="w-5 h-5 text-primary animate-pulse" />;
-      case 'verified':
+      case "verified":
         return <CheckCircle2 className="w-5 h-5 text-primary" />;
-      case 'expired':
+      case "expired":
         return <AlertCircle className="w-5 h-5 text-destructive" />;
       default:
         return <Upload className="w-5 h-5 text-muted-foreground" />;
@@ -57,25 +64,28 @@ export function DocumentVault({
 
   const getStateLabel = (state: DocumentState) => {
     switch (state) {
-      case 'uploading':
-        return 'Uploading...';
-      case 'verified':
-        return 'Verified';
-      case 'expired':
-        return 'Expired';
-      case 'uploaded':
-        return 'Uploaded';
+      case "uploading":
+        return "Uploading...";
+      case "verified":
+        return "Verified";
+      case "expired":
+        return "Expired";
+      case "uploaded":
+        return "Uploaded";
       default:
-        return 'Empty';
+        return "Empty";
     }
   };
 
-  const handleFileSelect = (documentId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (
+    documentId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (file) {
       onUpload(documentId, file);
       toast.success(`${file.name} uploaded`, {
-        description: 'Your document is being verified.',
+        description: "Your document is being verified.",
       });
     }
   };
@@ -100,7 +110,7 @@ export function DocumentVault({
 
       {/* Document Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {documents.map((doc) => (
+        {documents.map(doc => (
           <div
             key={doc.id}
             className="smart83-card relative overflow-hidden transition-shadow hover:shadow-md"
@@ -117,13 +127,11 @@ export function DocumentVault({
                   {getStateLabel(doc.state)}
                 </p>
               </div>
-              <div className="flex-shrink-0">
-                {getStateIcon(doc.state)}
-              </div>
+              <div className="flex-shrink-0">{getStateIcon(doc.state)}</div>
             </div>
 
             {/* Upload Progress */}
-            {doc.state === 'uploading' && doc.progress !== undefined && (
+            {doc.state === "uploading" && doc.progress !== undefined && (
               <div className="mb-4">
                 <Progress value={doc.progress} className="h-1.5" />
                 <p className="text-xs text-muted-foreground mt-2">
@@ -139,7 +147,7 @@ export function DocumentVault({
               </p>
             )}
 
-            {doc.state === 'expired' && doc.expiresAt && (
+            {doc.state === "expired" && doc.expiresAt && (
               <p className="text-xs text-destructive mb-4">
                 Expired: {doc.expiresAt.toLocaleDateString()}
               </p>
@@ -147,12 +155,12 @@ export function DocumentVault({
 
             {/* Action Buttons */}
             <div className="flex gap-2">
-              {doc.state === 'empty' || doc.state === 'expired' ? (
+              {doc.state === "empty" || doc.state === "expired" ? (
                 <label className="flex-1">
                   <input
                     type="file"
                     className="hidden"
-                    onChange={(e) => handleFileSelect(doc.id, e)}
+                    onChange={e => handleFileSelect(doc.id, e)}
                     accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                   />
                   <Button
@@ -160,7 +168,9 @@ export function DocumentVault({
                     className="w-full font-sans text-sm cursor-pointer"
                     asChild
                   >
-                    <span>{doc.state === 'expired' ? 'Re-upload' : 'Upload'}</span>
+                    <span>
+                      {doc.state === "expired" ? "Re-upload" : "Upload"}
+                    </span>
                   </Button>
                 </label>
               ) : (
@@ -169,17 +179,17 @@ export function DocumentVault({
                   className="flex-1 font-sans text-sm"
                   disabled
                 >
-                  {doc.state === 'verified' ? 'Verified' : 'Pending'}
+                  {doc.state === "verified" ? "Verified" : "Pending"}
                 </Button>
               )}
 
-              {doc.state !== 'empty' && (
+              {doc.state !== "empty" && (
                 <Button
                   variant="ghost"
                   className="font-sans text-sm text-destructive hover:text-destructive"
                   onClick={() => {
                     onRemove(doc.id);
-                    toast.info('Document removed');
+                    toast.info("Document removed");
                   }}
                 >
                   Remove
@@ -188,7 +198,7 @@ export function DocumentVault({
             </div>
 
             {/* Hover Overlay */}
-            {hoveredId === doc.id && doc.state === 'verified' && (
+            {hoveredId === doc.id && doc.state === "verified" && (
               <div className="absolute inset-0 bg-primary/5 rounded-md pointer-events-none" />
             )}
           </div>
@@ -209,7 +219,9 @@ export function DocumentVault({
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <AlertCircle className="w-5 h-5" />
             <span>
-              Complete {documents.length - verifiedCount} more document{documents.length - verifiedCount !== 1 ? 's' : ''} to enable auto-fill.
+              Complete {documents.length - verifiedCount} more document
+              {documents.length - verifiedCount !== 1 ? "s" : ""} to enable
+              auto-fill.
             </span>
           </div>
         )}

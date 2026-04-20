@@ -1,10 +1,10 @@
-import { useRef, useCallback, useState } from 'react';
+import { useRef, useCallback, useState } from "react";
 
 export interface SwipeState {
   x: number;
   y: number;
   isDragging: boolean;
-  direction: 'left' | 'right' | 'none';
+  direction: "left" | "right" | "none";
 }
 
 export interface SwipeHandlers {
@@ -25,7 +25,7 @@ export function useSwipeGesture(handlers: SwipeHandlers) {
     x: 0,
     y: 0,
     isDragging: false,
-    direction: 'none',
+    direction: "none",
   });
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
@@ -50,46 +50,52 @@ export function useSwipeGesture(handlers: SwipeHandlers) {
       e.preventDefault();
     }
 
-    const direction = deltaX > 0 ? 'right' : 'left';
+    const direction = deltaX > 0 ? "right" : "left";
     setSwipeState({
       x: deltaX,
       y: deltaY,
       isDragging: true,
-      direction: direction as 'left' | 'right',
+      direction: direction as "left" | "right",
     });
   }, []);
 
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    if (!touchStartRef.current) return;
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      if (!touchStartRef.current) return;
 
-    const deltaX = swipeState.x;
-    const deltaTime = Date.now() - touchStartRef.current.time;
-    const velocity = Math.abs(deltaX) / deltaTime;
+      const deltaX = swipeState.x;
+      const deltaTime = Date.now() - touchStartRef.current.time;
+      const velocity = Math.abs(deltaX) / deltaTime;
 
-    // Trigger swipe if threshold is met or velocity is high
-    if (Math.abs(deltaX) > SWIPE_THRESHOLD || velocity > VELOCITY_THRESHOLD) {
-      if (deltaX > 0) {
-        handlers.onSwipeRight();
-      } else {
-        handlers.onSwipeLeft();
+      // Trigger swipe if threshold is met or velocity is high
+      if (Math.abs(deltaX) > SWIPE_THRESHOLD || velocity > VELOCITY_THRESHOLD) {
+        if (deltaX > 0) {
+          handlers.onSwipeRight();
+        } else {
+          handlers.onSwipeLeft();
+        }
       }
-    }
 
-    // Reset state
-    setSwipeState({
-      x: 0,
-      y: 0,
-      isDragging: false,
-      direction: 'none',
-    });
-  }, [swipeState.x, handlers]);
+      // Reset state
+      setSwipeState({
+        x: 0,
+        y: 0,
+        isDragging: false,
+        direction: "none",
+      });
+    },
+    [swipeState.x, handlers]
+  );
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    // Only trigger tap if it was a quick click (not a drag)
-    if (Math.abs(swipeState.x) < 10 && Math.abs(swipeState.y) < 10) {
-      handlers.onTap();
-    }
-  }, [swipeState, handlers]);
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      // Only trigger tap if it was a quick click (not a drag)
+      if (Math.abs(swipeState.x) < 10 && Math.abs(swipeState.y) < 10) {
+        handlers.onTap();
+      }
+    },
+    [swipeState, handlers]
+  );
 
   return {
     swipeState,
@@ -111,7 +117,7 @@ export function useMouseSwipeGesture(handlers: SwipeHandlers) {
     x: 0,
     y: 0,
     isDragging: false,
-    direction: 'none',
+    direction: "none",
   });
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
@@ -123,43 +129,49 @@ export function useMouseSwipeGesture(handlers: SwipeHandlers) {
     setSwipeState(prev => ({ ...prev, isDragging: true }));
   }, []);
 
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!mouseStartRef.current || !swipeState.isDragging) return;
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent) => {
+      if (!mouseStartRef.current || !swipeState.isDragging) return;
 
-    const deltaX = e.clientX - mouseStartRef.current.x;
-    const deltaY = e.clientY - mouseStartRef.current.y;
+      const deltaX = e.clientX - mouseStartRef.current.x;
+      const deltaY = e.clientY - mouseStartRef.current.y;
 
-    const direction = deltaX > 0 ? 'right' : 'left';
-    setSwipeState({
-      x: deltaX,
-      y: deltaY,
-      isDragging: true,
-      direction: direction as 'left' | 'right',
-    });
-  }, [swipeState.isDragging]);
+      const direction = deltaX > 0 ? "right" : "left";
+      setSwipeState({
+        x: deltaX,
+        y: deltaY,
+        isDragging: true,
+        direction: direction as "left" | "right",
+      });
+    },
+    [swipeState.isDragging]
+  );
 
-  const handleMouseUp = useCallback((e: React.MouseEvent) => {
-    if (!mouseStartRef.current) return;
+  const handleMouseUp = useCallback(
+    (e: React.MouseEvent) => {
+      if (!mouseStartRef.current) return;
 
-    const deltaX = swipeState.x;
-    const deltaTime = Date.now() - mouseStartRef.current.time;
-    const velocity = Math.abs(deltaX) / deltaTime;
+      const deltaX = swipeState.x;
+      const deltaTime = Date.now() - mouseStartRef.current.time;
+      const velocity = Math.abs(deltaX) / deltaTime;
 
-    if (Math.abs(deltaX) > SWIPE_THRESHOLD || velocity > VELOCITY_THRESHOLD) {
-      if (deltaX > 0) {
-        handlers.onSwipeRight();
-      } else {
-        handlers.onSwipeLeft();
+      if (Math.abs(deltaX) > SWIPE_THRESHOLD || velocity > VELOCITY_THRESHOLD) {
+        if (deltaX > 0) {
+          handlers.onSwipeRight();
+        } else {
+          handlers.onSwipeLeft();
+        }
       }
-    }
 
-    setSwipeState({
-      x: 0,
-      y: 0,
-      isDragging: false,
-      direction: 'none',
-    });
-  }, [swipeState.x, handlers]);
+      setSwipeState({
+        x: 0,
+        y: 0,
+        isDragging: false,
+        direction: "none",
+      });
+    },
+    [swipeState.x, handlers]
+  );
 
   return {
     swipeState,

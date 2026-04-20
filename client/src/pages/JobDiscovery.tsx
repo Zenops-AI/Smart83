@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { SwipeDeck } from '@/components/SwipeDeck';
-import { JobDetailsModal } from '@/components/JobDetailsModal';
-import { JobFilterPanel } from '@/components/JobFilterPanel';
-import { useOutbox } from '@/hooks/useOutbox';
-import { useJobFilters } from '@/hooks/useJobFilters';
-import { useLiveJobs } from '@/hooks/useLiveJobs';
-import { toast } from 'sonner';
+import { useEffect, useState } from "react";
+import { SwipeDeck } from "@/components/SwipeDeck";
+import { JobDetailsModal } from "@/components/JobDetailsModal";
+import { JobFilterPanel } from "@/components/JobFilterPanel";
+import { useOutbox } from "@/hooks/useOutbox";
+import { useJobFilters } from "@/hooks/useJobFilters";
+import { useLiveJobs } from "@/hooks/useLiveJobs";
+import { toast } from "sonner";
 
 /**
  * Job Discovery Page - Swipe through live South African jobs from JSearch API
@@ -31,12 +31,7 @@ export default function JobDiscovery() {
   const { addEntry, getPendingCount, syncStatus } = useOutbox();
 
   // Use live jobs hook with current filters
-  const {
-    jobs,
-    isLoading,
-    error,
-    refetch,
-  } = useLiveJobs({
+  const { jobs, isLoading, error, refetch } = useLiveJobs({
     location: filters.locations?.[0],
     salaryMin: filters.salaryMin,
     salaryMax: filters.salaryMax,
@@ -48,13 +43,13 @@ export default function JobDiscovery() {
 
   // Handle job apply
   const handleApplyJob = async (job: any) => {
-    await addEntry('APPLY', job.id, { jobTitle: job.title });
+    await addEntry("APPLY", job.id, { jobTitle: job.title });
     toast.success(`Applied to ${job.title}`);
   };
 
   // Handle job dismiss
   const handleDismissJob = async (job: any) => {
-    await addEntry('DISMISS', job.id, { jobTitle: job.title });
+    await addEntry("DISMISS", job.id, { jobTitle: job.title });
     toast.info(`Dismissed ${job.title}`);
   };
 
@@ -73,7 +68,7 @@ export default function JobDiscovery() {
           onClick={() => setShowFilters(!showFilters)}
           className="px-3 py-1 text-sm bg-accent/10 text-accent hover:bg-accent/20 rounded transition-colors"
         >
-          {showFilters ? 'Hide' : 'Show'} Filters
+          {showFilters ? "Hide" : "Show"} Filters
         </button>
       </div>
 
@@ -104,13 +99,17 @@ export default function JobDiscovery() {
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center space-y-4">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-                <p className="text-muted-foreground">Loading South African jobs...</p>
+                <p className="text-muted-foreground">
+                  Loading South African jobs...
+                </p>
               </div>
             </div>
           ) : error ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center space-y-4">
-                <p className="text-destructive font-semibold">Error loading jobs</p>
+                <p className="text-destructive font-semibold">
+                  Error loading jobs
+                </p>
                 <p className="text-muted-foreground text-sm">{error}</p>
                 <button
                   onClick={refetch}
@@ -123,7 +122,9 @@ export default function JobDiscovery() {
           ) : jobs.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center space-y-4">
-                <p className="text-muted-foreground">No jobs found matching your filters</p>
+                <p className="text-muted-foreground">
+                  No jobs found matching your filters
+                </p>
                 <button
                   onClick={() => window.location.reload()}
                   className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"

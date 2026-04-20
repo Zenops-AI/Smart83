@@ -3,7 +3,7 @@
  * Tests for job interaction tracking and analytics
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   trackJobView,
   trackJobSwipe,
@@ -14,29 +14,29 @@ import {
   updateUserAnalyticsSummary,
   getTrendingJobs,
   getUserRecentActivity,
-} from './analyticsService';
+} from "./analyticsService";
 
-describe('Analytics Service', () => {
-  const mockUserId = 'test-user-123';
-  const mockJobId = 'job-001';
-  const mockJobTitle = 'Software Engineer';
-  const mockEmployer = 'Tech Corp';
+describe("Analytics Service", () => {
+  const mockUserId = "test-user-123";
+  const mockJobId = "job-001";
+  const mockJobTitle = "Software Engineer";
+  const mockEmployer = "Tech Corp";
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('Job View Tracking', () => {
-    it('should track job view event', async () => {
-      const consoleSpy = vi.spyOn(console, 'warn');
-      
+  describe("Job View Tracking", () => {
+    it("should track job view event", async () => {
+      const consoleSpy = vi.spyOn(console, "warn");
+
       await trackJobView({
         userId: mockUserId,
         jobId: mockJobId,
         jobTitle: mockJobTitle,
         employer: mockEmployer,
         viewDuration: 5,
-        source: 'job_discovery',
+        source: "job_discovery",
       });
 
       // Database may not be available in test environment
@@ -44,33 +44,33 @@ describe('Analytics Service', () => {
       expect(true).toBe(true);
     });
 
-    it('should handle view tracking errors gracefully', async () => {
-      const consoleSpy = vi.spyOn(console, 'error');
-      
+    it("should handle view tracking errors gracefully", async () => {
+      const consoleSpy = vi.spyOn(console, "error");
+
       await trackJobView({
-        userId: '',
-        jobId: '',
-        jobTitle: '',
-        employer: '',
+        userId: "",
+        jobId: "",
+        jobTitle: "",
+        employer: "",
       });
 
       // Should not throw and should log error
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[Analytics] Error tracking job view'),
+        expect.stringContaining("[Analytics] Error tracking job view"),
         expect.any(Error)
       );
     });
   });
 
-  describe('Job Swipe Tracking', () => {
-    it('should track job swipe event with dismiss action', async () => {
+  describe("Job Swipe Tracking", () => {
+    it("should track job swipe event with dismiss action", async () => {
       await trackJobSwipe({
         userId: mockUserId,
         jobId: mockJobId,
         jobTitle: mockJobTitle,
         employer: mockEmployer,
-        action: 'dismiss',
-        swipeDirection: 'left',
+        action: "dismiss",
+        swipeDirection: "left",
         swipeVelocity: 500,
       });
 
@@ -78,14 +78,14 @@ describe('Analytics Service', () => {
       expect(true).toBe(true);
     });
 
-    it('should track job swipe event with apply action', async () => {
+    it("should track job swipe event with apply action", async () => {
       await trackJobSwipe({
         userId: mockUserId,
         jobId: mockJobId,
         jobTitle: mockJobTitle,
         employer: mockEmployer,
-        action: 'apply',
-        swipeDirection: 'right',
+        action: "apply",
+        swipeDirection: "right",
         swipeVelocity: 800,
       });
 
@@ -94,14 +94,14 @@ describe('Analytics Service', () => {
     });
   });
 
-  describe('Job Application Tracking', () => {
-    it('should track job application event', async () => {
+  describe("Job Application Tracking", () => {
+    it("should track job application event", async () => {
       await trackJobApplication({
         userId: mockUserId,
         jobId: mockJobId,
         jobTitle: mockJobTitle,
         employer: mockEmployer,
-        source: 'direct_apply',
+        source: "direct_apply",
       });
 
       // Function should complete without throwing
@@ -109,8 +109,8 @@ describe('Analytics Service', () => {
     });
   });
 
-  describe('Job Bookmark Tracking', () => {
-    it('should track job bookmark event', async () => {
+  describe("Job Bookmark Tracking", () => {
+    it("should track job bookmark event", async () => {
       await trackJobBookmark({
         userId: mockUserId,
         jobId: mockJobId,
@@ -123,7 +123,7 @@ describe('Analytics Service', () => {
       expect(true).toBe(true);
     });
 
-    it('should track job unbookmark event', async () => {
+    it("should track job unbookmark event", async () => {
       await trackJobBookmark({
         userId: mockUserId,
         jobId: mockJobId,
@@ -137,15 +137,15 @@ describe('Analytics Service', () => {
     });
   });
 
-  describe('Search Tracking', () => {
-    it('should track search event', async () => {
+  describe("Search Tracking", () => {
+    it("should track search event", async () => {
       await trackSearch({
         userId: mockUserId,
-        searchQuery: 'Software Engineer',
-        location: 'Johannesburg',
+        searchQuery: "Software Engineer",
+        location: "Johannesburg",
         salaryMin: 400000,
         salaryMax: 600000,
-        employmentType: 'FULLTIME',
+        employmentType: "FULLTIME",
         isRemote: false,
         resultsCount: 42,
       });
@@ -155,117 +155,121 @@ describe('Analytics Service', () => {
     });
   });
 
-  describe('Analytics Retrieval', () => {
-    it('should return null for non-existent user analytics', async () => {
-      const analytics = await getUserAnalytics('non-existent-user');
+  describe("Analytics Retrieval", () => {
+    it("should return null for non-existent user analytics", async () => {
+      const analytics = await getUserAnalytics("non-existent-user");
       expect(analytics).toBeNull();
     });
 
-    it('should handle analytics retrieval errors', async () => {
-      const consoleSpy = vi.spyOn(console, 'error');
-      
+    it("should handle analytics retrieval errors", async () => {
+      const consoleSpy = vi.spyOn(console, "error");
+
       const analytics = await getUserAnalytics(mockUserId);
-      
+
       // Should return null on error
       expect(analytics).toBeNull();
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[Analytics] Error getting user analytics'),
+        expect.stringContaining("[Analytics] Error getting user analytics"),
         expect.any(Error)
       );
     });
   });
 
-  describe('Analytics Summary Update', () => {
-    it('should update user analytics summary', async () => {
+  describe("Analytics Summary Update", () => {
+    it("should update user analytics summary", async () => {
       await updateUserAnalyticsSummary(mockUserId);
 
       // Function should complete without throwing
       expect(true).toBe(true);
     });
 
-    it('should handle summary update errors', async () => {
-      const consoleSpy = vi.spyOn(console, 'error');
-      
+    it("should handle summary update errors", async () => {
+      const consoleSpy = vi.spyOn(console, "error");
+
       await updateUserAnalyticsSummary(mockUserId);
 
       // May error if database is not available
-      if (consoleSpy.mock.calls.some(call => call[0]?.includes('Error updating'))) {
+      if (
+        consoleSpy.mock.calls.some(call => call[0]?.includes("Error updating"))
+      ) {
         expect(consoleSpy).toHaveBeenCalledWith(
-          expect.stringContaining('[Analytics] Error updating user analytics summary'),
+          expect.stringContaining(
+            "[Analytics] Error updating user analytics summary"
+          ),
           expect.any(Error)
         );
       }
     });
   });
 
-  describe('Trending Jobs', () => {
-    it('should retrieve trending jobs', async () => {
+  describe("Trending Jobs", () => {
+    it("should retrieve trending jobs", async () => {
       const trending = await getTrendingJobs(10);
-      
+
       expect(Array.isArray(trending)).toBe(true);
     });
 
-    it('should handle trending jobs retrieval errors', async () => {
-      const consoleSpy = vi.spyOn(console, 'error');
-      
+    it("should handle trending jobs retrieval errors", async () => {
+      const consoleSpy = vi.spyOn(console, "error");
+
       const trending = await getTrendingJobs(5);
 
       expect(Array.isArray(trending)).toBe(true);
     });
   });
 
-  describe('Recent Activity', () => {
-    it('should retrieve user recent activity', async () => {
+  describe("Recent Activity", () => {
+    it("should retrieve user recent activity", async () => {
       const activity = await getUserRecentActivity(mockUserId, 20);
-      
+
       expect(Array.isArray(activity)).toBe(true);
     });
 
-    it('should handle recent activity retrieval errors', async () => {
-      const consoleSpy = vi.spyOn(console, 'error');
-      
+    it("should handle recent activity retrieval errors", async () => {
+      const consoleSpy = vi.spyOn(console, "error");
+
       const activity = await getUserRecentActivity(mockUserId, 10);
 
       expect(Array.isArray(activity)).toBe(true);
     });
   });
 
-  describe('Analytics Data Validation', () => {
-    it('should validate job view event data', async () => {
+  describe("Analytics Data Validation", () => {
+    it("should validate job view event data", async () => {
       const event = {
         userId: mockUserId,
         jobId: mockJobId,
         jobTitle: mockJobTitle,
         employer: mockEmployer,
         viewDuration: 5,
-        source: 'job_discovery',
+        source: "job_discovery",
       };
 
       expect(event.userId).toBeDefined();
       expect(event.jobId).toBeDefined();
       expect(event.jobTitle).toBeDefined();
       expect(event.employer).toBeDefined();
-      expect(typeof event.viewDuration).toBe('number');
-      expect(event.source).toBe('job_discovery');
+      expect(typeof event.viewDuration).toBe("number");
+      expect(event.source).toBe("job_discovery");
     });
 
-    it('should validate swipe event data', async () => {
+    it("should validate swipe event data", async () => {
       const event = {
         userId: mockUserId,
         jobId: mockJobId,
         jobTitle: mockJobTitle,
         employer: mockEmployer,
-        action: 'apply' as const,
-        swipeDirection: 'right',
+        action: "apply" as const,
+        swipeDirection: "right",
         swipeVelocity: 500,
       };
 
-      expect(['dismiss', 'apply']).toContain(event.action);
-      expect(['left', 'right', 'up', 'down']).toContain(event.swipeDirection);
-      expect(typeof event.swipeVelocity).toBe('number');
+      expect(["dismiss", "apply"]).toContain(event.action);
+      expect(["left", "right", "up", "down"]).toContain(event.swipeDirection);
+      expect(typeof event.swipeVelocity).toBe("number");
     });
 
-    it('should validate bookmark event data', async () => {
+    it("should validate bookmark event data", async () => {
       const event = {
         userId: mockUserId,
         jobId: mockJobId,
@@ -274,7 +278,7 @@ describe('Analytics Service', () => {
         isBookmarked: true,
       };
 
-      expect(typeof event.isBookmarked).toBe('boolean');
+      expect(typeof event.isBookmarked).toBe("boolean");
     });
   });
 });

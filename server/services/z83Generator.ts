@@ -3,8 +3,8 @@
  * Generates Z83 forms with pre-filled user data and document attachments
  */
 
-import { PDFDocument, rgb } from 'pdf-lib';
-import { getUserDocuments } from '../db';
+import { PDFDocument, rgb } from "pdf-lib";
+import { getUserDocuments } from "../db";
 
 export interface Z83FormData {
   fullName: string;
@@ -40,7 +40,11 @@ export async function generateZ83PDF(formData: Z83FormData): Promise<Buffer> {
     let yPosition = height - margin;
 
     // Helper function to add text
-    const addText = (text: string, x: number = margin, size: number = fontSize) => {
+    const addText = (
+      text: string,
+      x: number = margin,
+      size: number = fontSize
+    ) => {
       page.drawText(text, {
         x,
         y: yPosition,
@@ -51,11 +55,15 @@ export async function generateZ83PDF(formData: Z83FormData): Promise<Buffer> {
     };
 
     // Header
-    addText('Z83 - APPLICATION FOR EMPLOYMENT IN THE PUBLIC SERVICE', margin, 14);
+    addText(
+      "Z83 - APPLICATION FOR EMPLOYMENT IN THE PUBLIC SERVICE",
+      margin,
+      14
+    );
     yPosition -= 10;
 
     // Section A: Personal Information
-    addText('SECTION A: PERSONAL INFORMATION', margin, 12);
+    addText("SECTION A: PERSONAL INFORMATION", margin, 12);
     addText(`Full Name: ${formData.fullName}`);
     addText(`ID Number: ${formData.idNumber}`);
     addText(`Date of Birth: ${formData.dateOfBirth}`);
@@ -64,33 +72,33 @@ export async function generateZ83PDF(formData: Z83FormData): Promise<Buffer> {
     yPosition -= 10;
 
     // Section B: Contact Details
-    addText('SECTION B: CONTACT DETAILS', margin, 12);
+    addText("SECTION B: CONTACT DETAILS", margin, 12);
     addText(`Email: ${formData.email}`);
     addText(`Phone: ${formData.phone}`);
     addText(`Address: ${formData.address}`);
     yPosition -= 10;
 
     // Section C: Qualifications
-    addText('SECTION C: QUALIFICATIONS', margin, 12);
+    addText("SECTION C: QUALIFICATIONS", margin, 12);
     formData.qualifications.forEach(qual => {
       addText(`• ${qual}`);
     });
     yPosition -= 10;
 
     // Section D: Experience
-    addText('SECTION D: EXPERIENCE', margin, 12);
+    addText("SECTION D: EXPERIENCE", margin, 12);
     addText(formData.experience);
     yPosition -= 10;
 
     // Section E: Languages
-    addText('SECTION E: LANGUAGES', margin, 12);
+    addText("SECTION E: LANGUAGES", margin, 12);
     formData.languages.forEach(lang => {
       addText(`• ${lang}`);
     });
     yPosition -= 10;
 
     // Section F: References
-    addText('SECTION F: REFERENCES', margin, 12);
+    addText("SECTION F: REFERENCES", margin, 12);
     formData.references.forEach((ref, index) => {
       addText(`Reference ${index + 1}:`, margin, 10);
       addText(`Name: ${ref.name}`);
@@ -103,7 +111,6 @@ export async function generateZ83PDF(formData: Z83FormData): Promise<Buffer> {
     const pdfBytes = await pdfDoc.save();
     return Buffer.from(pdfBytes);
   } catch (error) {
-    console.error('Error generating Z83 PDF:', error);
     throw error;
   }
 }
@@ -121,7 +128,9 @@ export async function generateZ83WithDocuments(
 
     // Get user documents
     const documents = await getUserDocuments(userId);
-    const requiredDocs = documents.filter(doc => ['ID', 'Certificate', 'Z83'].includes(doc.type));
+    const requiredDocs = documents.filter(doc =>
+      ["ID", "Certificate", "Z83"].includes(doc.type)
+    );
 
     // Note: In production, you would merge document PDFs here
     // For now, we'll just return the base Z83
@@ -129,7 +138,6 @@ export async function generateZ83WithDocuments(
 
     return pdfBuffer;
   } catch (error) {
-    console.error('Error generating Z83 with documents:', error);
     throw error;
   }
 }
@@ -137,27 +145,30 @@ export async function generateZ83WithDocuments(
 /**
  * Validate Z83 form data
  */
-export function validateZ83FormData(data: Partial<Z83FormData>): { valid: boolean; errors: string[] } {
+export function validateZ83FormData(data: Partial<Z83FormData>): {
+  valid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
   if (!data.fullName || data.fullName.trim().length === 0) {
-    errors.push('Full name is required');
+    errors.push("Full name is required");
   }
 
   if (!data.idNumber || data.idNumber.trim().length === 0) {
-    errors.push('ID number is required');
+    errors.push("ID number is required");
   }
 
-  if (!data.email || !data.email.includes('@')) {
-    errors.push('Valid email is required');
+  if (!data.email || !data.email.includes("@")) {
+    errors.push("Valid email is required");
   }
 
   if (!data.phone || data.phone.trim().length === 0) {
-    errors.push('Phone number is required');
+    errors.push("Phone number is required");
   }
 
   if (!data.qualifications || data.qualifications.length === 0) {
-    errors.push('At least one qualification is required');
+    errors.push("At least one qualification is required");
   }
 
   return {
