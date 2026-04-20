@@ -20,6 +20,7 @@ import {
 } from "./services/jobDataFetcher";
 import { analyticsRouter } from "./routers/analytics";
 import { adminRouter } from "./routers/admin";
+import { jobsRouter } from "./routers/jobs";
 
 export const appRouter = router({
   system: systemRouter,
@@ -103,7 +104,7 @@ export const appRouter = router({
     }),
   }),
 
-  // Jobs router - Live JSearch API Integration
+  // Jobs router - Live JSearch API Integration + Database
   jobs: router({
     // Database jobs (legacy)
     list: publicProcedure

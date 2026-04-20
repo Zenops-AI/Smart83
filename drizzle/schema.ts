@@ -45,14 +45,29 @@ export const jobs = mysqlTable("jobs", {
   company: varchar("company", { length: 255 }).notNull(),
   location: varchar("location", { length: 255 }),
   salary: varchar("salary", { length: 100 }),
+  salaryMin: int("salaryMin"), // Minimum salary in ZAR
+  salaryMax: int("salaryMax"), // Maximum salary in ZAR
+  salaryCurrency: varchar("salaryCurrency", { length: 10 }).default("ZAR"),
+  salaryPeriod: varchar("salaryPeriod", { length: 20 }).default("YEAR"), // YEAR, MONTH, HOUR
+  employmentType: varchar("employmentType", { length: 50 }).default("FULLTIME"), // FULLTIME, CONTRACT, TEMPORARY
+  isRemote: boolean("isRemote").default(false),
+  isGovernment: boolean("isGovernment").default(false),
+  requiresZ83: boolean("requiresZ83").default(false),
+  isVerified: boolean("isVerified").default(false),
   requirements: json("requirements"), // Array of requirement strings
+  skills: json("skills"), // Array of required skills
   formType: varchar("formType", { length: 50 }).default("Z83"), // Z83, Z84, etc.
   requiredDocuments: json("requiredDocuments"), // Array of document types
   externalUrl: text("externalUrl"),
+  applicationDeadline: timestamp("applicationDeadline"),
+  postedAt: timestamp("postedAt"),
+  source: varchar("source", { length: 100 }).default("jsearch"), // jsearch, scraper, manual, etc.
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({
   companyIdx: index("company_idx").on(table.company),
+  governmentIdx: index("government_idx").on(table.isGovernment),
+  z83Idx: index("z83_idx").on(table.requiresZ83),
 }));
 
 export type Job = typeof jobs.$inferSelect;
