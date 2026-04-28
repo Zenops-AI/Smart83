@@ -59,6 +59,7 @@ export const jobs = mysqlTable("jobs", {
   formType: varchar("formType", { length: 50 }).default("Z83"), // Z83, Z84, etc.
   requiredDocuments: json("requiredDocuments"), // Array of document types
   externalUrl: text("externalUrl"),
+  externalId: varchar("externalId", { length: 255 }).unique(), // Unique identifier from external source (e.g., pnet-company-title)
   applicationDeadline: timestamp("applicationDeadline"),
   postedAt: timestamp("postedAt"),
   source: varchar("source", { length: 100 }).default("jsearch"), // jsearch, scraper, manual, etc.

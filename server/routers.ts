@@ -429,6 +429,66 @@ export const appRouter = router({
       .query(({ ctx, input }) => db.isFeatureEnabled(input, ctx.user.id)),
     getAll: publicProcedure.query(() => db.getAllFeatureFlags()),
   }),
+
+  // Scraper router - Admin endpoints for job ingestion
+  scraper: router({
+    ingestJobs: protectedProcedure.mutation(async ({ ctx }) => {
+      // Only admins can trigger job ingestion
+      if (ctx.user?.role !== "admin") {
+        throw new Error("Unauthorized: Admin access required");
+      }
+
+      try {
+        const { ingestJobs } = await import("./services/jobScraper");
+        const result = await ingestJobs();
+        return {
+          success: true,
+          ...result,
+        };
+      } catch (error) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown error",
+          scraped: 0,
+          deduplicated: 0,
+          stored: 0,
+        };
+      }
+    }),
+
+    getStatus: protectedProcedure.query(async ({ ctx }) => {
+      // Only admins can check scraper status
+      if (ctx.user?.role !== "admin") {
+        throw new Error("Unauthorized: Admin access required");
+      }
+
+      try {
+        // Get recent jobs
+        const recentJobs = await db.getJobs(100, 0);
+        const jobsBySource = recentJobs.reduce(
+          (acc: Record<string, number>, job: any) => {
+            acc[job.source] = (acc[job.source] || 0) + 1;
+            return acc;
+          },
+          {}
+        );
+
+        return {
+          success: true,
+          totalJobs: recentJobs.length,
+          jobsBySource,
+          lastUpdated: recentJobs[0]?.createdAt || null,
+        };
+      } catch (error) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown error",
+          totalJobs: 0,
+          jobsBySource: {},
+        };
+      }
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

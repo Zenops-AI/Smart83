@@ -74,9 +74,14 @@ function isCacheValid(timestamp: number): boolean {
 export async function fetchJobsFromJSearch(
   params: JobSearchParams
 ): Promise<JobListing[]> {
-  const apiKey = process.env.JSEARCH_API_KEY;
+  // Import ENV to get API key
+  const { ENV } = await import("../_core/env");
+  const apiKey = ENV.jsearchApiKey;
+  
+  // If no API key, return empty array (will fall back to other sources)
   if (!apiKey) {
-    throw new Error("JSEARCH_API_KEY environment variable is not set");
+    console.warn("JSEARCH_API_KEY not configured, skipping JSearch API");
+    return [];
   }
 
   const cacheKey = getCacheKey(params);

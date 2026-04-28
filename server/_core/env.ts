@@ -7,4 +7,7 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  jsearchApiKey: process.env.JSEARCH_API_KEY ?? "",
+  scraperTimeout: parseInt(process.env.SCRAPER_TIMEOUT ?? "10000", 10),
+  scraperRetries: parseInt(process.env.SCRAPER_RETRIES ?? "3", 10),
 };
