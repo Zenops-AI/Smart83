@@ -119,7 +119,55 @@ export const appRouter = router({
       .input(z.number())
       .query(({ input }) => db.getJobById(input)),
 
-    // Live JSearch API endpoints for South African jobs
+    // Unified search endpoint - consolidates all search variants
+    search: publicProcedure
+      .input(
+        z.object({
+          query: z.string().optional(),
+          location: z.string().optional(),
+          remote: z.boolean().optional(),
+          government: z.boolean().optional(),
+          page: z.number().int().positive().default(1),
+          limit: z.number().int().positive().default(10),
+        })
+      )
+      .query(async ({ input }) => {
+        try {
+          let jobs: any[] = [];
+
+          // Determine which search to perform based on filters
+          if (input.government) {
+            jobs = await searchGovernmentJobs();
+          } else if (input.remote) {
+            jobs = await searchRemoteJobs();
+          } else if (input.location && !input.query) {
+            jobs = await searchJobsByLocation(input.location);
+          } else if (input.query && input.location) {
+            jobs = await searchJobsByTitle(input.query, input.location);
+          } else if (input.query) {
+            jobs = await searchJobsByTitle(input.query);
+          } else {
+            jobs = await fetchAllSouthAfricanJobs(input.page);
+          }
+
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+            page: input.page,
+            limit: input.limit,
+          };
+        } catch (error) {
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : "Unknown error",
+          };
+        }
+      }),
+
+    // Legacy JSearch API endpoints (deprecated - use search instead)
     searchAll: publicProcedure
       .input(
         z.object({
