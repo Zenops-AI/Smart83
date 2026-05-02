@@ -259,3 +259,19 @@
 - [x] Update App.tsx to check auth state and redirect to login if needed
 - [x] All 49 tests passing (no regressions)
 - [x] Standalone auth fully functional and ready for GitHub
+
+
+## Phase 25: Custom Notification System
+- [x] Create Toast notification component with animations
+- [x] Build Notification Center UI with persistent storage
+- [x] Add notification database schema (type, title, message, read status, timestamp)
+- [x] Create notification tRPC endpoints (create, list, mark as read, delete)
+- [x] Implement notification context/provider for app-wide access
+- [ ] Add toast notifications for job actions (save, apply, bookmark)
+- [ ] Add toast notifications for system events (sync status, errors)
+- [x] Create notification bell icon with unread count
+- [x] Implement notification persistence in database
+- [x] Add notification filtering (all, unread, job-related, system)
+- [ ] Create notification preferences/settings
+- [ ] Test notification system end-to-end
+- [ ] Deploy and verify on production

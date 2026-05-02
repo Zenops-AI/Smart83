@@ -358,3 +358,5 @@ export const z83Forms = mysqlTable("z83Forms", {
 
 export type Z83Form = typeof z83Forms.$inferSelect;
 export type InsertZ83Form = typeof z83Forms.$inferInsert;
+
+

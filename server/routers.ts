@@ -489,6 +489,61 @@ export const appRouter = router({
       }
     }),
   }),
+
+  // Notifications router
+  notifications: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return db.getNotifications(ctx.user.id);
+    }),
+
+    listUnread: protectedProcedure.query(async ({ ctx }) => {
+      return db.getUnreadNotifications(ctx.user.id);
+    }),
+
+    create: protectedProcedure
+      .input(
+        z.object({
+          type: z.enum(["job_alert", "application_update", "message", "system"]),
+          title: z.string(),
+          content: z.string(),
+          actionUrl: z.string().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        return db.createNotification({
+          userId: ctx.user.id,
+          type: input.type,
+          title: input.title,
+          content: input.content,
+          actionUrl: input.actionUrl,
+          read: false,
+        });
+      }),
+
+    markAsRead: protectedProcedure
+      .input(z.object({ notificationId: z.number() }))
+      .mutation(async ({ input }) => {
+        return db.markNotificationAsRead(input.notificationId);
+      }),
+
+    markAllAsRead: protectedProcedure.mutation(async ({ ctx }) => {
+      return db.markAllNotificationsAsRead(ctx.user.id);
+    }),
+
+    delete: protectedProcedure
+      .input(z.object({ notificationId: z.number() }))
+      .mutation(async ({ input }) => {
+        return db.deleteNotification(input.notificationId);
+      }),
+
+    clearAll: protectedProcedure.mutation(async ({ ctx }) => {
+      return db.clearAllNotifications(ctx.user.id);
+    }),
+
+    getUnreadCount: protectedProcedure.query(async ({ ctx }) => {
+      return db.getUnreadNotificationCount(ctx.user.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

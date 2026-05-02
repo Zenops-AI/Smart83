@@ -12,7 +12,9 @@ import {
   syncQueue,
   featureFlags,
   bookmarks,
+  notifications,
   type InsertBookmark,
+  type InsertNotification,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -334,4 +336,83 @@ export async function getBookmark(userId: number, jobId: string) {
     .where(and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId)))
     .limit(1);
   return result[0];
+}
+
+
+// Notification functions
+export async function createNotification(data: InsertNotification) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.insert(notifications).values(data);
+  return result;
+}
+
+export async function getNotifications(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(notifications)
+    .where(eq(notifications.userId, userId))
+    .orderBy(desc(notifications.createdAt));
+}
+
+export async function getUnreadNotifications(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(notifications)
+    .where(and(
+      eq(notifications.userId, userId),
+      eq(notifications.read, false)
+    ))
+    .orderBy(desc(notifications.createdAt));
+}
+
+export async function markNotificationAsRead(notificationId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db
+    .update(notifications)
+    .set({ read: true })
+    .where(eq(notifications.id, notificationId));
+}
+
+export async function markAllNotificationsAsRead(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db
+    .update(notifications)
+    .set({ read: true })
+    .where(eq(notifications.userId, userId));
+}
+
+export async function deleteNotification(notificationId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db
+    .delete(notifications)
+    .where(eq(notifications.id, notificationId));
+}
+
+export async function clearAllNotifications(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  return db
+    .delete(notifications)
+    .where(eq(notifications.userId, userId));
+}
+
+export async function getUnreadNotificationCount(userId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const result = await db
+    .select()
+    .from(notifications)
+    .where(and(
+      eq(notifications.userId, userId),
+      eq(notifications.read, false)
+    ));
+  return result.length;
 }
