@@ -295,11 +295,20 @@
 - [x] Create migration strategy documentation
 - [x] Document connection pooling configuration
 - [x] Create troubleshooting guide for shared database
-- [ ] Clone smart83-frontend repository
-- [ ] Compare tRPC endpoint signatures
-- [ ] Verify authentication flow compatibility
-- [ ] Test database access from both apps
-- [ ] Set up environment variable sharing
-- [ ] Create cross-repository test suite
+- [x] Create comprehensive cross-repository testing guide (CROSS_REPO_TESTING.md)
+- [x] Define data consistency test cases
+- [x] Define API contract test cases
+- [x] Define authentication test cases
+- [x] Define performance test cases
+- [x] Define data integrity test cases
+- [x] Define schema consistency test cases
+- [x] Create test execution plan (6 phases)
+- [x] Create test environment setup guide
+- [x] Define success criteria
+- [ ] Execute Phase 1: Unit Tests
+- [ ] Execute Phase 2: Integration Tests
+- [ ] Execute Phase 3: Cross-App Tests
+- [ ] Execute Phase 4: Load Tests
+- [ ] Execute Phase 5: End-to-End Tests
 - [ ] Document ecosystem architecture
 - [ ] Deploy and verify integration
