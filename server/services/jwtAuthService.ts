@@ -152,6 +152,7 @@ export async function registerUser(
  */
 export async function loginUser(email: string, password: string): Promise<AuthResponse> {
   try {
+    if (!db) db = await getDb();
     // Find user
     const user = await db.query.users.findFirst({
       where: eq(users.email, email),
@@ -280,6 +281,7 @@ export async function createFounderAccount(
   name: string
 ): Promise<AuthResponse> {
   try {
+    if (!db) db = await getDb();
     // Check if user already exists
     const existingUser = await db.query.users.findFirst({
       where: eq(users.email, email),

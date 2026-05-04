@@ -431,7 +431,9 @@
 - [x] Create refreshTokens table for JWT token management
 - [x] Generate database migration (0007_powerful_sebastian_shaw.sql)
 - [ ] Apply database migration to live environment
-- [ ] Create JWT authentication service (jwtAuthService.ts)
+- [x] Create JWT authentication service (jwtAuthService.ts)
+- [x] Integrate JWT middleware into tRPC context
+- [x] Create JWT unit tests (7 tests passing)
 - [ ] Create admin invitation service (adminInvitationService.ts)
 - [ ] Create webhook service (webhookService.ts)
 - [ ] Build 3 separate UIs (Job Seeker, Employer/Government, Admin)
