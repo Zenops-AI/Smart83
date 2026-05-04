@@ -18,7 +18,7 @@ export const users = mysqlTable("users", {
   /** Hashed password for email/password authentication */
   passwordHash: varchar("passwordHash", { length: 255 }),
   loginMethod: varchar("loginMethod", { length: 64 }).default("oauth"),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "founder", "employer", "government"]).default("user").notNull(),
   // User profile data
   idNumber: varchar("idNumber", { length: 20 }),
   phone: varchar("phone", { length: 20 }),
@@ -358,5 +358,60 @@ export const z83Forms = mysqlTable("z83Forms", {
 
 export type Z83Form = typeof z83Forms.$inferSelect;
 export type InsertZ83Form = typeof z83Forms.$inferInsert;
+
+
+// Webhooks table - for third-party integrations
+export const webhooks = mysqlTable("webhooks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  url: varchar("url", { length: 2048 }).notNull(),
+  events: json("events"), // Array of event types to subscribe to
+  isActive: boolean("isActive").default(true),
+  secret: varchar("secret", { length: 255 }).notNull(), // For HMAC signature verification
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  userIdx: index("webhooks_user_idx").on(table.userId),
+}));
+
+export type Webhook = typeof webhooks.$inferSelect;
+export type InsertWebhook = typeof webhooks.$inferInsert;
+
+// Webhook logs - for tracking delivery attempts
+export const webhookLogs = mysqlTable("webhookLogs", {
+  id: int("id").autoincrement().primaryKey(),
+  webhookId: int("webhookId").notNull().references(() => webhooks.id, { onDelete: "cascade" }),
+  eventType: varchar("eventType", { length: 255 }),
+  payload: json("payload"),
+  statusCode: int("statusCode"),
+  response: text("response"),
+  retryCount: int("retryCount").default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  webhookIdx: index("webhookLogs_webhook_idx").on(table.webhookId),
+  eventIdx: index("webhookLogs_event_idx").on(table.eventType),
+}));
+
+export type WebhookLog = typeof webhookLogs.$inferSelect;
+export type InsertWebhookLog = typeof webhookLogs.$inferInsert;
+
+// Admin invitations - for inviting new admins
+export const adminInvitations = mysqlTable("adminInvitations", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  token: varchar("token", { length: 255 }).notNull().unique(),
+  invitedBy: int("invitedBy").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: mysqlEnum("role", ["admin", "founder", "employer", "government"]).default("admin"),
+  expiresAt: timestamp("expiresAt"),
+  acceptedAt: timestamp("acceptedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  emailIdx: index("adminInvitations_email_idx").on(table.email),
+  tokenIdx: index("adminInvitations_token_idx").on(table.token),
+  invitedByIdx: index("adminInvitations_invitedBy_idx").on(table.invitedBy),
+}));
+
+export type AdminInvitation = typeof adminInvitations.$inferSelect;
+export type InsertAdminInvitation = typeof adminInvitations.$inferInsert;
 
 

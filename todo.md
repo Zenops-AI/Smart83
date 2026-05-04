@@ -336,3 +336,104 @@
 - [x] Execute Phase 5: End-to-End Tests (Ready) ✅
 - [x] Deploy to production (Ready for deployment)
 - [ ] Monitor live job ingestion (First run at 6am UTC+2)
+
+
+## Phase 27: Architecture Restructuring - 3 UIs + Webhook Integration
+
+### Authentication System Overhaul
+- [ ] Replace Manus OAuth with JWT/OAuth2 (international standard)
+- [ ] Implement email/password authentication
+- [ ] Add JWT token generation and validation
+- [ ] Implement refresh token mechanism
+- [ ] Add password reset functionality
+- [ ] Add email verification on signup
+
+### Admin Invitation System
+- [ ] Create admin invitation email template
+- [ ] Implement invitation token generation
+- [ ] Create invitation acceptance page
+- [ ] Add admin creation via invitation link
+- [ ] Implement invitation expiration (24 hours)
+- [ ] Add invitation resend functionality
+- [ ] Create admin management interface
+
+### 3 Main UIs Architecture
+- [ ] Job Seeker UI (existing, refine)
+- [ ] Employer/Government Unified UI (new)
+- [ ] Admin Dashboard (existing, enhance)
+
+### Employer/Government UI Features
+- [ ] Job posting form
+- [ ] Applicant management interface
+- [ ] Application tracking
+- [ ] Settings/Configuration page
+- [ ] Webhook configuration panel
+- [ ] Troubleshooting interface
+- [ ] Parallel access to applications and settings
+- [ ] Company/Organization profile
+
+### Webhook Integration System
+- [ ] Webhook event types definition
+- [ ] Webhook payload structure
+- [ ] Webhook signature verification (HMAC-SHA256)
+- [ ] Webhook retry logic (exponential backoff)
+- [ ] Webhook delivery logs
+- [ ] Webhook testing interface
+- [ ] Webhook documentation/API reference
+
+### Webhook Events to Support
+- [ ] job.created
+- [ ] job.updated
+- [ ] job.deleted
+- [ ] application.submitted
+- [ ] application.status_changed
+- [ ] candidate.profile_updated
+- [ ] system.health_check
+
+### API Endpoints for Third-Party Integration
+- [ ] POST /api/webhooks/register - Register webhook endpoint
+- [ ] PUT /api/webhooks/:id - Update webhook
+- [ ] DELETE /api/webhooks/:id - Delete webhook
+- [ ] GET /api/webhooks - List webhooks
+- [ ] POST /api/webhooks/:id/test - Test webhook
+- [ ] GET /api/webhooks/:id/logs - View webhook logs
+
+### Parallel System Access
+- [ ] Separate applications view for employers/government
+- [ ] Separate settings for employers/government
+- [ ] Role-based access control (RBAC)
+- [ ] Permission matrix for each role
+- [ ] Audit logging for all actions
+
+### Testing
+- [ ] Unit tests for auth system
+- [ ] Unit tests for webhook system
+- [ ] Integration tests for invitation flow
+- [ ] Integration tests for webhook delivery
+- [ ] End-to-end tests for all 3 UIs
+- [ ] Webhook payload validation tests
+
+### Deployment
+- [ ] Create new database migrations
+- [ ] Update environment variables
+- [ ] Configure webhook signing keys
+- [ ] Set up webhook delivery service
+- [ ] Create deployment checklist
+- [ ] Test all 3 UIs in production
+
+
+## Phase 27: Architecture Restructuring (JWT Auth + 3 UIs)
+- [x] Update user role enum to include founder, employer, government
+- [x] Add webhook integration fields to users table
+- [x] Create webhooks table for third-party integration
+- [x] Create webhookLogs table for delivery tracking
+- [x] Create adminInvitations table for admin invitations
+- [x] Create refreshTokens table for JWT token management
+- [x] Generate database migration (0007_powerful_sebastian_shaw.sql)
+- [ ] Apply database migration to live environment
+- [ ] Create JWT authentication service (jwtAuthService.ts)
+- [ ] Create admin invitation service (adminInvitationService.ts)
+- [ ] Create webhook service (webhookService.ts)
+- [ ] Build 3 separate UIs (Job Seeker, Employer/Government, Admin)
+- [ ] Implement founder account (ledwabaashley@outlook.com)
+- [ ] Test and deploy
