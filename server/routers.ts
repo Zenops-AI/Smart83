@@ -21,10 +21,12 @@ import {
 import { analyticsRouter } from "./routers/analytics";
 import { adminRouter } from "./routers/admin";
 import { jobsRouter } from "./routers/jobs";
+import { adminInvitationsRouter } from "./routers/adminInvitations";
 
 export const appRouter = router({
   system: systemRouter,
   admin: adminRouter,
+  adminInvitations: adminInvitationsRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
 
