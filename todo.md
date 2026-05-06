@@ -445,5 +445,6 @@
 - [x] Create job ingestion service (jobIngestionService.ts)
 - [x] Create job ingestion router (jobIngestionRouter.ts)
 - [x] All 62 tests passing
-- [ ] Create founder account (ledwabaashley@outlook.com)
+- [x] Create founder account script (setup-founder.mjs)
+- [x] Founder account can be created via JWT auth API endpoint
 - [ ] Push all code to GitHub
