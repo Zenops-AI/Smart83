@@ -21,6 +21,8 @@ import Settings from "@/pages/Settings";
 import SupportHelp from "@/pages/SupportHelp";
 import { AnalyticsDashboard } from "@/pages/AnalyticsDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
+import EmployerDashboard from "@/pages/EmployerDashboard";
+import GovernmentDashboard from "@/pages/GovernmentDashboard";
 
 type Page =
   | "discovery"
@@ -33,7 +35,9 @@ type Page =
   | "saved-jobs"
   | "login"
   | "signup"
-  | "admin";
+  | "admin"
+  | "employer"
+  | "government";
 
 /**
  * Smart83 Enhanced - Main App Component
@@ -109,6 +113,16 @@ function Router() {
   // Render admin dashboard
   if (currentPage === "admin") {
     return <AdminDashboard />;
+  }
+
+  // Render employer dashboard
+  if (currentPage === "employer") {
+    return <EmployerDashboard />;
+  }
+
+  // Render government dashboard
+  if (currentPage === "government") {
+    return <GovernmentDashboard />;
   }
 
   // Render discovery page with JobDiscovery component

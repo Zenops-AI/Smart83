@@ -22,11 +22,15 @@ import { analyticsRouter } from "./routers/analytics";
 import { adminRouter } from "./routers/admin";
 import { jobsRouter } from "./routers/jobs";
 import { adminInvitationsRouter } from "./routers/adminInvitations";
+import { webhooksRouter } from "./routers/webhooks";
+import { jobIngestionRouter } from "./routers/jobIngestion";
 
 export const appRouter = router({
   system: systemRouter,
   admin: adminRouter,
   adminInvitations: adminInvitationsRouter,
+  webhooks: webhooksRouter,
+  jobIngestion: jobIngestionRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
 
