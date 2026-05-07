@@ -1,0 +1,19 @@
+{
+  "name": "smart83",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart83 - Job Discovery Platform for South Africa",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format": "prettier --write .",
+    "type-check": "turbo run type-check"
+  },
+  "devDependencies": {
+    "turbo": "^1.10.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  }
+}

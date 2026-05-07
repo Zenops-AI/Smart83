@@ -1,0 +1,319 @@
+import { COOKIE_NAME } from "@shared/const";
+import { getSessionCookieOptions } from "./_core/cookies";
+import { systemRouter } from "./_core/systemRouter";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
+import { z } from "zod";
+import * as db from "./db";
+import { generateJobSuggestions, analyzeApplicationPatterns } from "./services/aiSuggestions";
+import { syncUserQueue } from "./services/offlineSync";
+import { generateZ83PDF, validateZ83FormData } from "./services/z83Generator";
+import {
+  fetchJobsFromJSearch,
+  fetchAllSouthAfricanJobs,
+  searchJobsByTitle,
+  searchJobsByLocation,
+  searchRemoteJobs,
+  searchGovernmentJobs,
+} from "./services/jobDataFetcher";
+import { analyticsRouter } from "./routers/analytics";
+
+export const appRouter = router({
+  system: systemRouter,
+  auth: router({
+    me: publicProcedure.query(opts => opts.ctx.user),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      return {
+        success: true,
+      } as const;
+    }),
+  }),
+
+  // Jobs router - Live JSearch API Integration
+  jobs: router({
+    // Database jobs (legacy)
+    list: publicProcedure
+      .input(z.object({ limit: z.number().default(10), offset: z.number().default(0) }))
+      .query(({ input }) => db.getJobs(input.limit, input.offset)),
+    getById: publicProcedure
+      .input(z.number())
+      .query(({ input }) => db.getJobById(input)),
+
+    // Live JSearch API endpoints for South African jobs
+    searchAll: publicProcedure
+      .input(z.object({
+        page: z.number().int().positive().default(1),
+      }))
+      .query(async ({ input }) => {
+        try {
+          console.log('[Jobs Router] Fetching all SA jobs, page:', input.page);
+          const jobs = await fetchAllSouthAfricanJobs(input.page);
+          console.log('[Jobs Router] Fetched', jobs.length, 'jobs');
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error fetching all SA jobs:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchByTitle: publicProcedure
+      .input(z.object({
+        title: z.string().min(1),
+        location: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const jobs = await searchJobsByTitle(input.title, input.location);
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching jobs by title:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchByLocation: publicProcedure
+      .input(z.object({
+        location: z.string().min(1),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const jobs = await searchJobsByLocation(input.location);
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching jobs by location:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchRemote: publicProcedure
+      .query(async () => {
+        try {
+          const jobs = await searchRemoteJobs();
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching remote jobs:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+
+    searchGovernment: publicProcedure
+      .query(async () => {
+        try {
+          const jobs = await searchGovernmentJobs();
+          return {
+            success: true,
+            data: jobs,
+            count: jobs.length,
+          };
+        } catch (error) {
+          console.error('[Jobs Router] Error searching government jobs:', error);
+          return {
+            success: false,
+            data: [],
+            count: 0,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          };
+        }
+      }),
+  }),
+
+  // Applications router
+  applications: router({
+    list: protectedProcedure.query(({ ctx }) => db.getUserApplications(ctx.user.id)),
+    create: protectedProcedure
+      .input(z.object({ jobId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await db.createApplication({
+          userId: ctx.user.id,
+          jobId: input.jobId,
+          status: 'submitted',
+          appliedAt: new Date(),
+          submittedAt: new Date(),
+        });
+        await db.trackEvent(ctx.user.id, 'apply', { jobId: input.jobId });
+        return result;
+      }),
+    updateStatus: protectedProcedure
+      .input(z.object({ applicationId: z.number(), status: z.enum(['draft', 'submitted', 'reviewed', 'rejected', 'accepted']) }))
+      .mutation(({ input }) => db.updateApplicationStatus(input.applicationId, input.status)),
+  }),
+
+  // Documents router
+  documents: router({
+    list: protectedProcedure.query(({ ctx }) => db.getUserDocuments(ctx.user.id)),
+    getByType: protectedProcedure
+      .input(z.string())
+      .query(({ ctx, input }) => db.getDocumentsByType(ctx.user.id, input)),
+    upload: protectedProcedure
+      .input(z.object({ type: z.string(), name: z.string(), fileUrl: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        return db.createDocument({
+          userId: ctx.user.id,
+          type: input.type,
+          name: input.name,
+          fileUrl: input.fileUrl,
+        });
+      }),
+  }),
+
+  // Messages router
+  messages: router({
+    getConversation: protectedProcedure
+      .input(z.number())
+      .query(({ input }) => db.getConversationMessages(input)),
+    send: protectedProcedure
+      .input(z.object({ conversationId: z.number(), content: z.string(), receiverId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await db.createMessage({
+          conversationId: input.conversationId,
+          senderId: ctx.user.id,
+          receiverId: input.receiverId,
+          content: input.content,
+        });
+        await db.trackEvent(ctx.user.id, 'message_sent', { conversationId: input.conversationId });
+        return result;
+      }),
+    listConversations: protectedProcedure.query(({ ctx }) => db.getUserConversations(ctx.user.id)),
+  }),
+
+  // Analytics router - Job interaction tracking
+  analytics: analyticsRouter,
+
+  // AI Suggestions router
+  suggestions: router({
+    getJobMatches: protectedProcedure
+      .input(z.object({ limit: z.number().default(5) }))
+      .query(async ({ ctx, input }) => {
+        return generateJobSuggestions(
+          ctx.user.id,
+          {
+            name: ctx.user.name || undefined,
+            location: ctx.user.location || undefined,
+            idNumber: ctx.user.idNumber || undefined,
+          },
+          input.limit
+        );
+      }),
+  }),
+
+  // Sync router
+  sync: router({
+    syncQueue: protectedProcedure.mutation(({ ctx }) => syncUserQueue(ctx.user.id)),
+  }),
+
+  // Z83 router
+  z83: router({
+    generate: protectedProcedure
+      .input(z.object({
+        fullName: z.string(),
+        idNumber: z.string(),
+        dateOfBirth: z.string(),
+        citizenship: z.string(),
+        gender: z.string(),
+        email: z.string(),
+        phone: z.string(),
+        address: z.string(),
+        qualifications: z.array(z.string()),
+        experience: z.string(),
+        languages: z.array(z.string()),
+        references: z.array(z.object({
+          name: z.string(),
+          position: z.string(),
+          contact: z.string(),
+        })),
+      }))
+      .mutation(async ({ input }) => {
+        const validation = validateZ83FormData(input);
+        if (!validation.valid) {
+          throw new Error(validation.errors.join(', '));
+        }
+        const pdfBuffer = await generateZ83PDF(input);
+        return { success: true, size: pdfBuffer.length };
+      }),
+  }),
+
+  // Bookmarks router
+  bookmarks: router({
+    create: protectedProcedure
+      .input(z.object({
+        jobId: z.string(),
+        jobTitle: z.string(),
+        employer: z.string().optional(),
+        location: z.string().optional(),
+        salary: z.string().optional(),
+        jobUrl: z.string().optional(),
+        notes: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        return db.createBookmark({
+          userId: ctx.user.id,
+          jobId: input.jobId,
+          jobTitle: input.jobTitle,
+          employer: input.employer,
+          location: input.location,
+          salary: input.salary,
+          jobUrl: input.jobUrl,
+          notes: input.notes,
+        });
+      }),
+    delete: protectedProcedure
+      .input(z.object({ jobId: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        return db.deleteBookmark(ctx.user.id, input.jobId);
+      }),
+    list: protectedProcedure.query(({ ctx }) => db.getUserBookmarks(ctx.user.id)),
+    isBookmarked: protectedProcedure
+      .input(z.string())
+      .query(async ({ ctx, input }) => {
+        const bookmark = await db.getBookmark(ctx.user.id, input);
+        return !!bookmark;
+      }),
+  }),
+
+  // Feature flags router
+  featureFlags: router({
+    isEnabled: protectedProcedure
+      .input(z.string())
+      .query(({ ctx, input }) => db.isFeatureEnabled(input, ctx.user.id)),
+    getAll: publicProcedure.query(() => db.getAllFeatureFlags()),
+  }),
+});
+
+export type AppRouter = typeof appRouter;
