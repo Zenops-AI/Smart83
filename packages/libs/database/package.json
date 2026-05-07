@@ -1,0 +1,19 @@
+{
+  "name": "@smart83/database",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "migrate": "drizzle-kit generate:mysql",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.28.0",
+    "mysql2": "^3.6.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.19.0",
+    "typescript": "^5.0.0"
+  }
+}

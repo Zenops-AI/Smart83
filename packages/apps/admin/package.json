@@ -1,0 +1,24 @@
+{
+  "name": "@smart83/admin",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite": "^4.4.0",
+    "tailwindcss": "^4.0.0",
+    "@smart83/api-client": "workspace:*",
+    "@smart83/shared-types": "workspace:*",
+    "@smart83/ui-components": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@vitejs/plugin-react": "^4.0.0"
+  }
+}
