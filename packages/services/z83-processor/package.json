@@ -1,0 +1,21 @@
+{
+  "name": "@smart83/z83-processor",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "test": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "@smart83/database": "workspace:*",
+    "@smart83/shared-types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "tsx": "^3.12.0",
+    "vitest": "^0.34.0"
+  }
+}

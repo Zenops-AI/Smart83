@@ -1,0 +1,22 @@
+{
+  "name": "@smart83/shared-types-legacy",
+  "version": "1.0.0",
+  "description": "Shared TypeScript interfaces, types, and API contracts for Smart83 applications.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "smart83",
+    "shared-types",
+    "typescript",
+    "api-contracts"
+  ],
+  "author": "Manus AI",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
